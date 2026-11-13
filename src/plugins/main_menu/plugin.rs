@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::plugins::main_menu::state::IsMainMenuShown;
+use crate::plugins::{buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown};
 
 #[derive(Component, Default, Clone)]
 pub struct MainMenuComponent;
@@ -73,13 +73,13 @@ fn spawn_save_button() -> impl Scene {
 }
 
 pub fn on_save_button_click(
-    mut commands: Commands,
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
+    mut feedback_text_resource: ResMut<FeedbackTextResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Save button click !");
-        commands.write_message(AppExit::Success);
+        feedback_text_resource.text = Some("GAME SAVED !".into());
     }
 }
 
@@ -114,13 +114,13 @@ fn spawn_load_button() -> impl Scene {
 }
 
 pub fn on_load_button_click(
-    mut commands: Commands,
     interaction_query: Single<&Interaction, (With<LoadButton>, Changed<Interaction>)>,
+    mut feedback_text_resource: ResMut<FeedbackTextResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Load button click !");
-        commands.write_message(AppExit::Success);
+        feedback_text_resource.text = Some("GAME LOADED !".into());
     }
 }
 

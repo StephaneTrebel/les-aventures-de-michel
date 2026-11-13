@@ -5,20 +5,32 @@ use bevy::{
 };
 use std::time::Duration;
 
-use crate::{plugins::buttons::FeedbackTextState, state::AppState};
+use crate::state::AppState;
+
+#[derive(Resource)]
+pub struct FeedbackTextResource {
+    pub text: Option<String>,
+}
 
 pub struct ButtonsPlugin;
 impl Plugin for ButtonsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<InputFocus>()
+            .insert_resource(FeedbackTextResource { text: None })
             .add_systems(OnEnter(AppState::ReadyToDraw), spawn_feedback_text)
-            .add_systems(
-                OnEnter(AppState::WinConditionAchieved),
-                change_feedback_text_to_winning_message,
-            )
+            // .add_systems(
+            // TODO Use FeedbackText to directly set Winning Message
+            // OnEnter(AppState::WinConditionAchieved),
+            // change_feedback_text_to_winning_message,
+            // )
             .add_systems(
                 PreUpdate,
-                (on_button_hover, on_button_click, elapse_button_clicked),
+                (
+                    on_button_hover,
+                    on_button_click,
+                    elapse_button_clicked,
+                    change_feedback_text,
+                ),
             );
     }
 }
@@ -152,13 +164,17 @@ fn spawn_feedback_text(mut commands: Commands, assets: Res<AssetServer>) {
     ));
 }
 
-pub fn change_feedback_text_to_winning_message(
+// TODO Make it disappear after a while
+pub fn change_feedback_text(
     feedback_query: Single<&mut Visibility, With<FeedbackNode>>,
     feedback_text_query: Single<&mut Text, With<FeedbackTextNode>>,
+    feedback_text_resource: Res<FeedbackTextResource>,
 ) {
-    debug!("SHOW WINNING FEEDBACK");
-    let mut feedback_node = feedback_query.into_inner();
-    let mut feedback_text_node = feedback_text_query.into_inner();
-    *feedback_node = Visibility::Visible;
-    **feedback_text_node = "You Won !".into();
+    if let Some(text) = &feedback_text_resource.text {
+        trace!("Show feedback");
+        let mut feedback_node = feedback_query.into_inner();
+        let mut feedback_text_node = feedback_text_query.into_inner();
+        *feedback_node = Visibility::Visible;
+        (**feedback_text_node).clone_from(text);
+    }
 }
