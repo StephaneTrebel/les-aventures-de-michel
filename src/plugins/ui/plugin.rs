@@ -93,7 +93,6 @@ pub fn draw_map_ui(mut commands: Commands) {
 pub fn on_end_turn_button_click(
     mut turn_resource: ResMut<TurnResource>,
     interaction_query: Single<&Interaction, (With<EndTurnButton>, Changed<Interaction>)>,
-    mut turn_count_text_query: Single<&mut Text, With<TurnCountText>>,
     units_query: Query<&mut Unit>,
 ) {
     let interaction = interaction_query.into_inner();
@@ -102,9 +101,6 @@ pub fn on_end_turn_button_click(
         turn_resource.turn_count += 1;
         debug!("TURN COUNT {}", turn_resource.turn_count);
 
-        // Update turn count UI element
-        **turn_count_text_query = format!("Turn: {}", turn_resource.turn_count).into();
-
         // Replenish MovementPoints for all units
         for mut unit in units_query {
             unit.movement_points = unit.movement_speed;
@@ -112,11 +108,25 @@ pub fn on_end_turn_button_click(
     }
 }
 
+pub fn synchronize_turn_counter_with_resource(
+    turn_resource: Res<TurnResource>,
+    mut turn_count_text_query: Single<&mut Text, With<TurnCountText>>,
+) {
+    // Update turn count UI element
+    **turn_count_text_query = format!("Turn: {}", turn_resource.turn_count).into();
+}
+
 pub struct UiPlugin;
 
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(AppState::ReadyToDraw), draw_map_ui)
-            .add_systems(PreUpdate, (on_end_turn_button_click,));
+            .add_systems(
+                PreUpdate,
+                (
+                    on_end_turn_button_click,
+                    synchronize_turn_counter_with_resource,
+                ),
+            );
     }
 }
