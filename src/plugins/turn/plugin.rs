@@ -1,6 +1,7 @@
 use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
 
-#[derive(Resource)]
+#[derive(Resource, Serialize, Deserialize)]
 pub struct TurnResource {
     pub turn_count: u32,
 }

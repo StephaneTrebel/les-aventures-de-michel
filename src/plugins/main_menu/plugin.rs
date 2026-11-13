@@ -1,10 +1,13 @@
-use std::fs::{create_dir_all, write};
+use std::fs::{create_dir_all, read_to_string, write};
 
 use bevy::prelude::*;
-use ron::ser::{PrettyConfig, to_string_pretty};
+use ron::{
+    from_str,
+    ser::{PrettyConfig, to_string_pretty},
+};
 
 use crate::plugins::{
-    GameStateResource, buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown,
+    buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown, turn::TurnResource,
 };
 
 #[derive(Component, Default, Clone)]
@@ -82,12 +85,12 @@ const GAME_NAME: &str = "les-aventures-de-michel";
 pub fn on_save_button_click(
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
     mut feedback_text_resource: ResMut<FeedbackTextResource>,
-    game_state_resource: Res<GameStateResource>,
+    game_state_resource: Res<TurnResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Save button click !");
-        let path = dirs::data_dir().expect("Save data dir must be defined");
+        let path = dirs::data_dir().expect("Data dir must be defined");
         let save_path = path.join(GAME_NAME);
         create_dir_all(&save_path).expect("Save path must be created");
         let ron_content =
@@ -131,10 +134,19 @@ fn spawn_load_button() -> impl Scene {
 pub fn on_load_button_click(
     interaction_query: Single<&Interaction, (With<LoadButton>, Changed<Interaction>)>,
     mut feedback_text_resource: ResMut<FeedbackTextResource>,
+    mut game_state_resource: ResMut<TurnResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Load button click !");
+        let path = dirs::data_dir().expect("Data dir must be defined");
+        let save_path = path.join(GAME_NAME);
+        let file_content =
+            read_to_string(save_path.join("save.ron")).expect("Must be able to write save file");
+        let content =
+            from_str::<TurnResource>(&file_content).expect("File content must be deserializable");
+        game_state_resource.turn_count = content.turn_count;
+
         feedback_text_resource.text = Some("GAME LOADED !".into());
     }
 }
