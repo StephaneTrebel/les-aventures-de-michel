@@ -37,6 +37,7 @@ kanban-plugin: board
 ## In Progress
 
 - [ ] [[save_and_load_state]]
+- [ ] [[migrate_to_Bevy_0.20]]
 
 
 ## Done

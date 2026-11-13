@@ -1,6 +1,11 @@
-use bevy::prelude::*;
+use std::fs::{create_dir_all, write};
 
-use crate::plugins::{buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown};
+use bevy::prelude::*;
+use ron::ser::{PrettyConfig, to_string_pretty};
+
+use crate::plugins::{
+    GameStateResource, buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown,
+};
 
 #[derive(Component, Default, Clone)]
 pub struct MainMenuComponent;
@@ -72,13 +77,23 @@ fn spawn_save_button() -> impl Scene {
     }
 }
 
+const GAME_NAME: &str = "les-aventures-de-michel";
+
 pub fn on_save_button_click(
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
     mut feedback_text_resource: ResMut<FeedbackTextResource>,
+    game_state_resource: Res<GameStateResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Save button click !");
+        let path = dirs::data_dir().expect("Save data dir must be defined");
+        let save_path = path.join(GAME_NAME);
+        create_dir_all(&save_path).expect("Save path must be created");
+        let ron_content =
+            to_string_pretty(&game_state_resource.into_inner(), PrettyConfig::default())
+                .expect("GameState must be serializable");
+        write(save_path.join("save.ron"), ron_content).expect("Must be able to write save file");
         feedback_text_resource.text = Some("GAME SAVED !".into());
     }
 }

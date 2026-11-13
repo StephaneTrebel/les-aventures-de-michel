@@ -10,8 +10,9 @@ use plugins::constants::{WINDOW_PHYSICAL_HEIGHT, WINDOW_PHYSICAL_WIDTH, WINDOW_S
 
 use crate::plugins::main_menu::IsMainMenuShown;
 use crate::plugins::{
-    AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, KeyboardPlugin,
-    MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin, TurnPlugin, UiPlugin, UnitPlugin,
+    AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, GameStateResource,
+    KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin, TurnPlugin, UiPlugin,
+    UnitPlugin,
 };
 use crate::state::AppState;
 
@@ -85,6 +86,7 @@ fn main() {
 
     // Game state (Menu, Map, etc.)
     app.init_state::<AppState>();
+    app.insert_resource::<GameStateResource>(GameStateResource { turn_count: 0 });
     app.add_sub_state::<IsMainMenuShown>();
     app.add_systems(OnEnter(AppState::Startup), startup_system);
 

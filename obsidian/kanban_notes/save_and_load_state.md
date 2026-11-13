@@ -28,7 +28,8 @@ We need to be able to save and load a game. The game "State" comprises :
 
 - [x] Add a "Save" button in the Menu
 - [x] Add a "Load" button in the Menu
-- [ ] Handle `GameState` resource (init, update, overwrite by load, etc.)
+- [ ] Handle `GameState` resource to store the data (init, update, overwrite by load, etc.)
+- [ ] Handle `FeedbackText` resource to handle Player feedback ("game saved", "game loaded", etc.)
 - [ ] Saving State upon clicking "Save" button:
     - [ ] Open the save file (always the same for now)
     - [ ] Write game "State" (as defined in [[#WHAT]])

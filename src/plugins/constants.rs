@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use bevy::color::Color;
+use bevy::{color::Color, ecs::resource::Resource};
 
 pub const WINDOW_PHYSICAL_WIDTH: u32 = 1280; // In pixels
 pub const WINDOW_PHYSICAL_HEIGHT: u32 = 1280; // In pixels
@@ -20,3 +20,8 @@ pub const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
 
 // Animations
 pub const SPEED_CONSTANT: f32 = 0.005;
+
+#[derive(Resource, serde::Serialize)]
+pub(crate) struct GameStateResource {
+    pub(crate) turn_count: u32
+}
