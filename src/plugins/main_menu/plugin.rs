@@ -1,4 +1,7 @@
-use std::fs::{create_dir_all, read_to_string, write};
+use std::{
+    fs::{create_dir_all, read_to_string, write},
+    path::PathBuf,
+};
 
 use bevy::prelude::*;
 use ron::{
@@ -7,7 +10,8 @@ use ron::{
 };
 
 use crate::plugins::{
-    buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown, turn::TurnResource,
+    GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown,
+    turn::TurnResource,
 };
 
 #[derive(Component, Default, Clone)]
@@ -80,8 +84,6 @@ fn spawn_save_button() -> impl Scene {
     }
 }
 
-const GAME_NAME: &str = "les-aventures-de-michel";
-
 pub fn on_save_button_click(
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
     mut feedback_text_resource: ResMut<FeedbackTextResource>,
@@ -90,15 +92,20 @@ pub fn on_save_button_click(
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Save button click !");
-        let path = dirs::data_dir().expect("Data dir must be defined");
-        let save_path = path.join(GAME_NAME);
+        let save_path = get_data_dir().join(GAME_NAME);
         create_dir_all(&save_path).expect("Save path must be created");
-        let ron_content =
+        write(
+            save_path.join(SAVE_FILE_NAME),
             to_string_pretty(&game_state_resource.into_inner(), PrettyConfig::default())
-                .expect("GameState must be serializable");
-        write(save_path.join("save.ron"), ron_content).expect("Must be able to write save file");
+                .expect("State must be serializable"),
+        )
+        .expect("Must be able to write save file");
         feedback_text_resource.text = Some("GAME SAVED !".into());
     }
+}
+
+fn get_data_dir() -> PathBuf {
+    dirs::data_dir().expect("Data dir must be defined")
 }
 
 #[derive(Component, Default, Clone)]
@@ -139,14 +146,12 @@ pub fn on_load_button_click(
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Load button click !");
-        let path = dirs::data_dir().expect("Data dir must be defined");
-        let save_path = path.join(GAME_NAME);
-        let file_content =
-            read_to_string(save_path.join("save.ron")).expect("Must be able to write save file");
-        let content =
-            from_str::<TurnResource>(&file_content).expect("File content must be deserializable");
-        game_state_resource.turn_count = content.turn_count;
-
+        game_state_resource.turn_count = from_str::<TurnResource>(
+            &read_to_string(get_data_dir().join(GAME_NAME).join(SAVE_FILE_NAME))
+                .expect("Must be able to write save file"),
+        )
+        .expect("File content must be deserializable")
+        .turn_count;
         feedback_text_resource.text = Some("GAME LOADED !".into());
     }
 }

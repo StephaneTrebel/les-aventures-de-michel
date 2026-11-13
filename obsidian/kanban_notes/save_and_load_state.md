@@ -39,7 +39,7 @@ We need to be able to save and load a game. The game "State" will ultimately com
     - [x] Read game "State" (as defined in [[#WHAT]])
     - [x] Update game "State" accordingly
     - [x] Player feedback "The game has been loaded"
-- [ ] Refactor into an abstraction/dedicated plugin
+- [x] Refactor into an abstraction/dedicated plugin
 - [ ] Mask feedback after 500ms to avoid clutter
 
 ## Lessons Learned/Next steps
