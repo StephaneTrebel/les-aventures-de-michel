@@ -9,6 +9,8 @@ kanban-plugin: board
 
 ## Backlog
 
+- [ ] [[use_wave_function_collapse_for_map_generation]]
+- [ ] [[fog_of_war]]
 - [ ] [[identify_actionable_units]]
 - [ ] [[publish_on_steam]]
 - [ ] [[migrate_to_mise-en-place]]
@@ -83,6 +85,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[false,false,false],"metadata-keys":[{"metadataKey":"description","label":"Description","shouldHideLabel":false,"containsMarkdown":false}],"move-tags":true,"tag-action":"kanban","tag-colors":[{"tagKey":"#phase","color":"rgba(236, 250, 137, 1)","backgroundColor":""}]}
+{"kanban-plugin":"board","list-collapse":[false,false,true],"metadata-keys":[{"metadataKey":"description","label":"Description","shouldHideLabel":false,"containsMarkdown":false}],"move-tags":true,"tag-action":"kanban","tag-colors":[{"tagKey":"#phase","color":"rgba(236, 250, 137, 1)","backgroundColor":""}],"new-card-insertion-method":"prepend","full-list-lane-width":false}
 ```
 %%

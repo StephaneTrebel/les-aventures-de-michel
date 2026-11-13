@@ -17,6 +17,7 @@ We need to be able to save and load a game. The game "State" comprises :
     - Reinitialized by Game Load action
     - Dumped into save file by Game Save action
 - We need a save format (JSON ? Binary ? Something else ?)
+- https://codeberg.org/dirs/dirs-rs
 
 ## WHEN
 
@@ -25,8 +26,8 @@ We need to be able to save and load a game. The game "State" comprises :
 
 ## To Do
 
-- [ ] Add a "Save" button in the Menu
-- [ ] Add a "Load" button in the Menu
+- [x] Add a "Save" button in the Menu
+- [x] Add a "Load" button in the Menu
 - [ ] Handle `GameState` resource (init, update, overwrite by load, etc.)
 - [ ] Saving State upon clicking "Save" button:
     - [ ] Open the save file (always the same for now)

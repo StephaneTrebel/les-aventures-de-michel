@@ -1,15 +1,15 @@
 ---
 description: to_be_defined
 ---
-## Content
+# About
 
 - Blablabla
 
-## ToDo
+## To Do
 
 - [ ] Item1
 - [ ] Item2
 
 ## Lessons Learned/Next steps
 
-- Blablabla
+- Blablabla -> \[\[placeholder_dont_forget_to_create_it_first_in_kanban !]]
