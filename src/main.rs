@@ -8,6 +8,7 @@ use bevy::{
 use bevy_embedded_assets::{EmbeddedAssetPlugin, PluginMode};
 use plugins::constants::{WINDOW_PHYSICAL_HEIGHT, WINDOW_PHYSICAL_WIDTH, WINDOW_SCALE_FACTOR};
 
+use crate::plugins::buttons::FeedbackTextState;
 use crate::plugins::main_menu::IsMainMenuShown;
 use crate::plugins::{
     AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, KeyboardPlugin,
@@ -85,6 +86,7 @@ fn main() {
 
     // Game state (Menu, Map, etc.)
     app.init_state::<AppState>();
+    app.init_state::<FeedbackTextState>();
     app.add_sub_state::<IsMainMenuShown>();
     app.add_systems(OnEnter(AppState::Startup), startup_system);
 

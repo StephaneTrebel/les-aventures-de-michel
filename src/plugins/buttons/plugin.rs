@@ -1,28 +1,115 @@
-use std::process::exit;
-
 use bevy::{
-    color::palettes::basic::RED,
+    color::palettes::css::{RED, TEAL},
     input_focus::{FocusCause, InputFocus},
     prelude::*,
 };
+use std::time::Duration;
 
-use crate::{plugins::PRESSED_BUTTON, state::AppState};
+use crate::{plugins::buttons::FeedbackTextState, state::AppState};
 
 pub struct ButtonsPlugin;
 impl Plugin for ButtonsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<InputFocus>()
-            .add_systems(OnEnter(AppState::WinConditionAchieved), show_winning_button)
-            .add_systems(Update, on_winning_button_click);
+            .add_systems(OnEnter(AppState::ReadyToDraw), spawn_feedback_text)
+            .add_systems(
+                OnEnter(AppState::WinConditionAchieved),
+                change_feedback_text_to_winning_message,
+            )
+            .add_systems(
+                PreUpdate,
+                (on_button_hover, on_button_click, elapse_button_clicked),
+            );
     }
 }
 
-#[derive(Component)]
-struct WinningButton;
+#[derive(Component, Default, Clone)]
+pub struct ButtonHovered;
 
-fn show_winning_button(mut commands: Commands, assets: Res<AssetServer>) {
+#[derive(Component, Default, Clone)]
+pub struct ButtonClicked {
+    timer: Timer,
+}
+
+/// Mark a button as hovered so that it can be checked for click afterwards
+pub fn on_button_hover(
+    mut commands: Commands,
+    interaction_query: Query<(Entity, &Interaction), Changed<Interaction>>,
+) {
+    for (entity, interaction) in interaction_query {
+        if *interaction == Interaction::Hovered {
+            debug!("on_button_hover ACTIVATED");
+            commands.entity(entity).insert(ButtonHovered);
+        }
+    }
+}
+
+/// Mark THE hovered button as clicked when applicable
+pub fn on_button_click(
+    mut commands: Commands,
+    mut input_focus: ResMut<InputFocus>,
+    interaction_query: Single<
+        (
+            Entity,
+            &Interaction,
+            &mut BackgroundColor,
+            &mut BorderColor,
+            &mut Button,
+        ),
+        (With<ButtonHovered>, Changed<Interaction>),
+    >,
+) {
+    let (entity, interaction, mut color, mut border_color, mut button) =
+        interaction_query.into_inner();
+    if *interaction == Interaction::Pressed {
+        debug!("on_button_click ACTIVATED");
+        input_focus.set(entity, FocusCause::Pressed);
+        *color = TEAL.into();
+        *border_color = BorderColor::all(RED);
+        button.set_changed();
+        let duration = Duration::from_millis(200);
+        commands.entity(entity).insert(ButtonClicked {
+            timer: Timer::new(duration, TimerMode::Once),
+        });
+    }
+}
+
+/// After a while, the clicked button is reverted to the "non activated" state
+pub fn elapse_button_clicked(
+    mut commands: Commands,
+    button_clicked_query: Single<(
+        Entity,
+        &mut BackgroundColor,
+        &mut BorderColor,
+        &mut Button,
+        &mut ButtonClicked,
+    )>,
+    time: Res<Time>,
+) {
+    let (entity, mut color, mut border_color, mut button, mut button_clicked) =
+        button_clicked_query.into_inner();
+    if button_clicked.timer.tick(time.delta()).is_finished() {
+        debug!("Finished waiting for button effect to last");
+        *color = Color::BLACK.into();
+        *border_color = BorderColor::all(Color::WHITE);
+        button.set_changed();
+        commands.entity(entity).remove::<ButtonClicked>();
+    }
+}
+
+#[derive(Component, Default, Clone)]
+pub struct FeedbackNode;
+
+#[derive(Component, Default, Clone)]
+pub struct FeedbackTextNode;
+
+fn spawn_feedback_text(mut commands: Commands, assets: Res<AssetServer>) {
+    debug!("SPAWN FEEDBACK TEXT");
     commands.spawn((
-        Name::new("Winning Button node"),
+        FeedbackNode,
+        // Hidden by default, will be shown when needed
+        Visibility::Hidden,
+        Name::new("Feedback text super-node"),
         Node {
             width: percent(100),
             height: percent(100),
@@ -32,22 +119,27 @@ fn show_winning_button(mut commands: Commands, assets: Res<AssetServer>) {
             ..default()
         },
         children![(
-            Name::new("Winning Button button"),
-            WinningButton,
-            Button,
+            Name::new("Feedback text node"),
             Node {
-                width: px(150),
-                height: px(65),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 border: UiRect::all(px(2)),
-                border_radius: BorderRadius::MAX,
                 ..default()
             },
             BorderColor::all(Color::WHITE),
             BackgroundColor(Color::BLACK),
             children![(
-                Text::new("You won !"),
+                FeedbackTextNode,
+                Text::new("I am a default TEXT"),
+                Node {
+                    margin: UiRect {
+                        left: px(30),
+                        right: px(30),
+                        top: px(10),
+                        bottom: px(10)
+                    },
+                    ..default()
+                },
                 TextFont {
                     font: assets.load("fonts/FiraSans-Bold.ttf").into(),
                     font_size: FontSize::Px(13.0),
@@ -60,33 +152,13 @@ fn show_winning_button(mut commands: Commands, assets: Res<AssetServer>) {
     ));
 }
 
-fn on_winning_button_click(
-    mut input_focus: ResMut<InputFocus>,
-    interaction_query: Query<
-        (
-            Entity,
-            &Interaction,
-            &mut BackgroundColor,
-            &mut BorderColor,
-            &mut Button,
-            &Children,
-        ),
-        (With<WinningButton>, Changed<Interaction>),
-    >,
-    mut text_query: Query<&mut Text>,
+pub fn change_feedback_text_to_winning_message(
+    feedback_query: Single<&mut Visibility, With<FeedbackNode>>,
+    feedback_text_query: Single<&mut Text, With<FeedbackTextNode>>,
 ) {
-    for (entity, interaction, mut color, mut border_color, mut button, children) in
-        interaction_query
-    {
-        let mut text = text_query.get_mut(children[0]).unwrap();
-
-        if *interaction == Interaction::Pressed {
-            input_focus.set(entity, FocusCause::Pressed);
-            **text = "Bye".to_string();
-            *color = PRESSED_BUTTON.into();
-            *border_color = BorderColor::all(RED);
-            button.set_changed();
-            exit(0);
-        }
-    }
+    debug!("SHOW WINNING FEEDBACK");
+    let mut feedback_node = feedback_query.into_inner();
+    let mut feedback_text_node = feedback_text_query.into_inner();
+    *feedback_node = Visibility::Visible;
+    **feedback_text_node = "You Won !".into();
 }
