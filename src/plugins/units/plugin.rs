@@ -7,7 +7,7 @@ use crate::{
     plugins::{
         MAP_HEIGHT, MAP_WIDTH, SPEED_CONSTANT, SPRITE_DISPLAY_SIZE,
         animation::{Animation, AnimationIndices, AnimationTimer, AnimationType},
-        map::{Map, MapCoordinates, MapResource, TileComponent},
+        map::{Map, MapCoordinates, MapResource, MapElement},
         selection::ClickedEntity,
         sprites::{SpriteAtlas, SpriteType, SpriteTypeVariant},
     },
@@ -22,6 +22,7 @@ pub struct Moveable;
 fn draw_selector(mut commands: Commands, atlas: Res<SpriteAtlas>) {
     debug!("Drawing selector");
     commands.spawn((
+        MapElement,
         Name::new("Selector"),
         atlas.sprite(SpriteType::Selector, 0, Some(SELECTOR_BASE_COLOR_TINT)),
         Transform::from_xyz(0., 0., 0.0),
@@ -203,7 +204,7 @@ fn select_unit_on_click(
 ) {
     let mut command_entity = commands.entity(unit_single.0);
     command_entity.insert(SelectEntity);
-    debug!("Selecting entity {}", unit_single.1);
+    debug!("Selecting unit {}", unit_single.1);
 }
 
 fn display_unit_selection_selector(
@@ -252,6 +253,7 @@ fn display_unit_move_selectors(
         let transformed_y =
             transform.translation.y + f32::from(y) * (f32::from(SPRITE_DISPLAY_SIZE));
         commands.spawn((
+            MapElement,
             Name::new(format!(
                 "MoveSelector[(({x},{y}),({transformed_x},{transformed_y}))]"
             )),
@@ -358,7 +360,7 @@ pub fn spawn_michel(
     };
 
     commands.spawn((
-        TileComponent,
+        MapElement,
         Sprite::from_atlas_image(
             atlas.texture.clone(),
             TextureAtlas {

@@ -1,5 +1,5 @@
 mod draw;
-pub use draw::{TileComponent, draw_map};
+pub use draw::{MapElement, draw_map};
 
 mod generator;
 
