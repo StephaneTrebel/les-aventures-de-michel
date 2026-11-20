@@ -7,7 +7,7 @@ use crate::{
     plugins::{
         MAP_HEIGHT, MAP_WIDTH, SPEED_CONSTANT, SPRITE_DISPLAY_SIZE,
         animation::{Animation, AnimationIndices, AnimationTimer, AnimationType},
-        map::{Map, MapCoordinates, MapResource, MapElement},
+        map::{Map, MapCoordinates, MapResource, VisibleElement},
         selection::ClickedEntity,
         sprites::{SpriteAtlas, SpriteType, SpriteTypeVariant},
     },
@@ -22,7 +22,7 @@ pub struct Moveable;
 fn draw_selector(mut commands: Commands, atlas: Res<SpriteAtlas>) {
     debug!("Drawing selector");
     commands.spawn((
-        MapElement,
+        VisibleElement,
         Name::new("Selector"),
         atlas.sprite(SpriteType::Selector, 0, Some(SELECTOR_BASE_COLOR_TINT)),
         Transform::from_xyz(0., 0., 0.0),
@@ -253,7 +253,7 @@ fn display_unit_move_selectors(
         let transformed_y =
             transform.translation.y + f32::from(y) * (f32::from(SPRITE_DISPLAY_SIZE));
         commands.spawn((
-            MapElement,
+            VisibleElement,
             Name::new(format!(
                 "MoveSelector[(({x},{y}),({transformed_x},{transformed_y}))]"
             )),
@@ -360,7 +360,7 @@ pub fn spawn_michel(
     };
 
     commands.spawn((
-        MapElement,
+        VisibleElement,
         Sprite::from_atlas_image(
             atlas.texture.clone(),
             TextureAtlas {

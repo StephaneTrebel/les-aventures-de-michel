@@ -2,8 +2,9 @@ use bevy::prelude::*;
 
 use crate::{
     plugins::{
+        buttons::FeedbackTextMessage,
         main_menu::IsMainMenuShown,
-        map::MapElement,
+        map::VisibleElement,
         sprites::{SpriteAtlas, SpriteType},
         units::Unit,
     },
@@ -24,7 +25,7 @@ impl Plugin for KeyboardPlugin {
 pub fn draw_village(mut commands: Commands, atlas: Res<SpriteAtlas>) {
     info!("Drawing village sprite");
     commands.spawn((
-        MapElement,
+        VisibleElement,
         Name::new("Village"),
         atlas.sprite(SpriteType::Village, 0, None),
         Transform::from_xyz(0., 0., 0.0),
@@ -41,7 +42,7 @@ fn handle_input(
     mut village: Single<(&mut Visibility, &mut Transform), With<Village>>,
     main_menu_current_state: Res<State<IsMainMenuShown>>,
     mut main_menu_next_state: ResMut<NextState<IsMainMenuShown>>,
-    mut next_state: ResMut<NextState<AppState>>,
+    mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
 ) {
     let (entity, transform) = *unit;
     // B for "build village"
@@ -58,7 +59,9 @@ fn handle_input(
         commands.entity(entity.entity()).despawn();
 
         // Show "you win" Button
-        next_state.set(AppState::WinConditionAchieved);
+        feedback_text_message_writer.write(FeedbackTextMessage {
+            text: Some("YOU WIN !".into()),
+        });
     } else if keyboard_input.just_pressed(KeyCode::Escape) {
         // Toggling Main Menu
         main_menu_next_state.set(main_menu_current_state.next());

@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    plugins::map::{Map, MapElement, draw_map, generator::generate_map},
+    plugins::map::{Map, VisibleElement, draw_map, generator::generate_map},
     state::AppState,
 };
 
@@ -25,7 +25,7 @@ fn setup_map(
     mut commands: Commands,
     mut map_resource: ResMut<MapResource>,
     mut next_state: ResMut<NextState<AppState>>,
-    tile_component_query: Query<Entity, With<MapElement>>,
+    tile_component_query: Query<Entity, With<VisibleElement>>,
 ) {
     // Purge existing tiles, selector, etc.
     for entity in tile_component_query {

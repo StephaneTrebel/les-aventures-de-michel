@@ -17,7 +17,4 @@ pub enum AppState {
 
     // Game running
     InGame,
-
-    // Winning Conditions
-    WinConditionAchieved,
 }

@@ -1,5 +1,5 @@
 mod draw;
-pub use draw::{MapElement, draw_map};
+pub use draw::{VisibleElement, draw_map};
 
 mod generator;
 

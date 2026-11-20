@@ -12,10 +12,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     plugins::{
-        GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown,
-        map::MapResource, turn::TurnResource,
-    },
-    state::AppState,
+        GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown, map::{MapResource, VisibleElement}, turn::TurnResource,
+    }, state::AppState,
 };
 
 #[derive(Component, Default, Clone)]
@@ -23,6 +21,7 @@ pub struct MainMenuComponent;
 
 fn spawn_main_title() -> impl Scene {
     bsn! {
+        VisibleElement
         Name::new("Main menu Scene")
         Node {
             align_items: AlignItems::Center,
@@ -38,6 +37,7 @@ fn spawn_main_title() -> impl Scene {
 
 fn spawn_toggle_escape_textbox() -> impl Scene {
     bsn! {
+        VisibleElement
         Name::new("Toggle Escape textbox Scene")
         Node {
             width: px(250),
@@ -63,6 +63,7 @@ pub struct SaveButton;
 
 fn spawn_save_button() -> impl Scene {
     bsn! {
+        VisibleElement
         Name::new("Save button Scene")
         Button
         SaveButton
@@ -130,6 +131,7 @@ pub struct LoadButton;
 
 fn spawn_load_button() -> impl Scene {
     bsn! {
+        VisibleElement
         Name::new("Load button Scene")
         Button
         LoadButton
@@ -189,6 +191,7 @@ pub struct ExitButton;
 
 fn spawn_exit_button() -> impl Scene {
     bsn! {
+        VisibleElement
         Name::new("Exit button Scene")
         Button
         ExitButton
@@ -227,6 +230,7 @@ pub fn on_exit_button_click(
 
 fn spawn_main_menu_layout() -> impl Scene {
     bsn! {
+        VisibleElement
         DespawnOnExit::<IsMainMenuShown>(IsMainMenuShown::ShowMenu)
         MainMenuComponent
         Name::new("Main Menu UI Layout")

@@ -1,8 +1,7 @@
 use bevy::prelude::*;
 
 use crate::{
-    plugins::{turn::TurnResource, units::Unit},
-    state::AppState,
+    plugins::{map::VisibleElement, turn::TurnResource, units::Unit}, state::AppState,
 };
 
 #[derive(Component, Default, Clone)]
@@ -11,6 +10,7 @@ pub struct TurnCountText;
 fn spawn_turn_counter() -> impl Scene {
     // Spawn turn counter
     bsn! {
+        VisibleElement
         Name::new("Turn counter Scene")
         Node {
             width: px(100),
@@ -40,6 +40,7 @@ pub struct EndTurnButton;
 fn spawn_end_turn_button() -> impl Scene {
     // Spawn turn counter
     bsn! {
+        VisibleElement
         Name::new("End turn button Scene")
         Button
         EndTurnButton
@@ -68,6 +69,7 @@ fn spawn_end_turn_button() -> impl Scene {
 
 fn spawn_ui_layout() -> impl Scene {
     bsn! {
+        VisibleElement
         Name::new("UI Layout")
         Node {
             width: percent(100),
