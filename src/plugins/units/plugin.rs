@@ -7,7 +7,7 @@ use crate::{
     plugins::{
         MAP_HEIGHT, MAP_WIDTH, SPEED_CONSTANT, SPRITE_DISPLAY_SIZE,
         animation::{Animation, AnimationIndices, AnimationTimer, AnimationType},
-        map::{Map, MapCoordinates, MapResource},
+        map::{Map, MapCoordinates, MapResource, TileComponent},
         selection::ClickedEntity,
         sprites::{SpriteAtlas, SpriteType, SpriteTypeVariant},
     },
@@ -358,6 +358,7 @@ pub fn spawn_michel(
     };
 
     commands.spawn((
+        TileComponent,
         Sprite::from_atlas_image(
             atlas.texture.clone(),
             TextureAtlas {

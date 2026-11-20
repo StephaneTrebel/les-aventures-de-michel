@@ -10,9 +10,12 @@ use ron::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::plugins::{
-    GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown,
-    map::MapResource, turn::TurnResource,
+use crate::{
+    plugins::{
+        GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown,
+        map::MapResource, turn::TurnResource,
+    },
+    state::AppState,
 };
 
 #[derive(Component, Default, Clone)]
@@ -157,6 +160,7 @@ pub fn on_load_button_click(
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     mut turn_resource: ResMut<TurnResource>,
     mut map_resource: ResMut<MapResource>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
@@ -175,6 +179,8 @@ pub fn on_load_button_click(
         feedback_text_message_writer.write(FeedbackTextMessage {
             text: Some("GAME LOADED !".into()),
         });
+
+        next_state.set(AppState::MapGenerationStart);
     }
 }
 

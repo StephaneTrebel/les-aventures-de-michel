@@ -13,6 +13,9 @@ fn create_tile_name(sprite_type: SpriteType, map_coordinates: MapCoordinates) ->
     format!("{sprite_type}[{map_coordinates}]")
 }
 
+#[derive(Component)]
+pub struct TileComponent;
+
 pub fn draw_map(
     mut commands: Commands,
     atlas: Res<SpriteAtlas>,
@@ -21,7 +24,7 @@ pub fn draw_map(
 ) -> Result<()> {
     info!("Drawing map…");
 
-    let map = &map_resource.map.as_ref().ok_or_else(|| "No map to draw")?;
+    let map = map_resource.map.as_ref().ok_or("No map to draw")?;
     for (index, tile) in map.iter().enumerate() {
         trace!("Map index: {index}");
         let map_coordinates: MapCoordinates = index.into();
@@ -38,6 +41,7 @@ pub fn draw_map(
         };
         let sprite_type = tile.terrain.get_sprite_type();
         commands.spawn((
+            TileComponent,
             Name::new(create_tile_name(sprite_type, map_coordinates)),
             atlas.sprite(sprite_type, terrain_variant, None),
             Transform {
@@ -52,6 +56,7 @@ pub fn draw_map(
 
             let sprite_type = zone.get_sprite_type();
             commands.spawn((
+                TileComponent,
                 Name::new(create_tile_name(sprite_type, map_coordinates)),
                 atlas.sprite(sprite_type, zone_variant, None),
                 Transform {
@@ -65,6 +70,7 @@ pub fn draw_map(
         if let Some(feature) = tile.feature {
             let sprite_type = feature.get_sprite_type();
             commands.spawn((
+                TileComponent,
                 Name::new(create_tile_name(sprite_type, map_coordinates)),
                 atlas.sprite(sprite_type, terrain_variant, None),
                 Transform {
