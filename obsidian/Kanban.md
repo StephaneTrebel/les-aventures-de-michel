@@ -9,6 +9,7 @@ kanban-plugin: board
 
 ## Backlog
 
+- [ ] [[migrate_to_Bevy_0.20]]
 - [ ] [[use_wave_function_collapse_for_map_generation]]
 - [ ] [[fog_of_war]]
 - [ ] [[identify_actionable_units]]
@@ -37,7 +38,6 @@ kanban-plugin: board
 ## In Progress
 
 - [ ] [[save_and_load_state]]
-- [ ] [[migrate_to_Bevy_0.20]]
 
 
 ## Done

@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use crate::state::AppState;
 
-#[derive(Resource)]
-pub struct FeedbackTextResource {
+#[derive(Message)]
+pub struct FeedbackTextMessage {
     pub text: Option<String>,
 }
 
@@ -16,7 +16,11 @@ pub struct ButtonsPlugin;
 impl Plugin for ButtonsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<InputFocus>()
-            .insert_resource(FeedbackTextResource { text: None })
+            .add_message::<FeedbackTextMessage>()
+            .add_systems(
+                PreUpdate,
+                change_feedback_text.run_if(on_message::<FeedbackTextMessage>),
+            )
             .add_systems(OnEnter(AppState::ReadyToDraw), spawn_feedback_text)
             // .add_systems(
             // TODO Use FeedbackText to directly set Winning Message
@@ -29,6 +33,7 @@ impl Plugin for ButtonsPlugin {
                     on_button_hover,
                     on_button_click,
                     elapse_button_clicked,
+                    elapse_feedback_text,
                     change_feedback_text,
                 ),
             );
@@ -50,7 +55,7 @@ pub fn on_button_hover(
 ) {
     for (entity, interaction) in interaction_query {
         if *interaction == Interaction::Hovered {
-            debug!("on_button_hover ACTIVATED");
+            trace!("on_button_hover ACTIVATED");
             commands.entity(entity).insert(ButtonHovered);
         }
     }
@@ -79,9 +84,8 @@ pub fn on_button_click(
         *color = TEAL.into();
         *border_color = BorderColor::all(RED);
         button.set_changed();
-        let duration = Duration::from_millis(200);
         commands.entity(entity).insert(ButtonClicked {
-            timer: Timer::new(duration, TimerMode::Once),
+            timer: Timer::new(Duration::from_millis(200), TimerMode::Once),
         });
     }
 }
@@ -115,8 +119,13 @@ pub struct FeedbackNode;
 #[derive(Component, Default, Clone)]
 pub struct FeedbackTextNode;
 
+#[derive(Component, Default, Clone)]
+pub struct FeedbackShown {
+    timer: Timer,
+}
+
 fn spawn_feedback_text(mut commands: Commands, assets: Res<AssetServer>) {
-    debug!("SPAWN FEEDBACK TEXT");
+    debug!("Spawn feedback text");
     commands.spawn((
         FeedbackNode,
         // Hidden by default, will be shown when needed
@@ -164,17 +173,46 @@ fn spawn_feedback_text(mut commands: Commands, assets: Res<AssetServer>) {
     ));
 }
 
-// TODO Make it disappear after a while
 pub fn change_feedback_text(
-    feedback_query: Single<&mut Visibility, With<FeedbackNode>>,
-    feedback_text_query: Single<&mut Text, With<FeedbackTextNode>>,
-    feedback_text_resource: Res<FeedbackTextResource>,
+    mut messages: MessageReader<FeedbackTextMessage>,
+    mut commands: Commands,
+    mut feedback_query: Query<
+        (Entity, &mut Visibility),
+        (With<FeedbackNode>, Without<FeedbackShown>),
+    >,
+    mut feedback_text_query: Query<&mut Text, With<FeedbackTextNode>>,
 ) {
-    if let Some(text) = &feedback_text_resource.text {
-        trace!("Show feedback");
-        let mut feedback_node = feedback_query.into_inner();
-        let mut feedback_text_node = feedback_text_query.into_inner();
-        *feedback_node = Visibility::Visible;
-        (**feedback_text_node).clone_from(text);
+    for message in messages.read() {
+        if let Some(text) = &message.text {
+            trace!("Show feedback");
+            if let Ok((entity, mut visibility)) = feedback_query.single_mut()
+                && let Ok(mut feedback_text_node) = feedback_text_query.single_mut()
+            {
+                *visibility = Visibility::Visible;
+                (**feedback_text_node).clone_from(text);
+                debug!("Showing Feedback");
+                commands.entity(entity).insert(FeedbackShown {
+                    timer: Timer::new(Duration::from_millis(500), TimerMode::Once),
+                });
+            }
+        }
+    }
+}
+
+/// After a while, the Feedback UI is reverted to the "hidden" visibility
+pub fn elapse_feedback_text(
+    mut commands: Commands,
+    mut feedback_query: Query<(Entity, &mut Visibility, &mut FeedbackShown)>,
+    time: Res<Time>,
+) {
+    if let Ok((entity, mut visibility, mut feedback_shown_component)) = feedback_query.single_mut()
+        && feedback_shown_component
+            .timer
+            .tick(time.delta())
+            .is_finished()
+    {
+        debug!("Finished waiting for show effect to last");
+        *visibility = Visibility::Hidden;
+        commands.entity(entity).remove::<FeedbackShown>();
     }
 }

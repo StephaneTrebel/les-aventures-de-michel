@@ -10,7 +10,7 @@ use ron::{
 };
 
 use crate::plugins::{
-    GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextResource, main_menu::state::IsMainMenuShown,
+    GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown,
     turn::TurnResource,
 };
 
@@ -86,7 +86,7 @@ fn spawn_save_button() -> impl Scene {
 
 pub fn on_save_button_click(
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
-    mut feedback_text_resource: ResMut<FeedbackTextResource>,
+    mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     game_state_resource: Res<TurnResource>,
 ) {
     let interaction = interaction_query.into_inner();
@@ -100,7 +100,9 @@ pub fn on_save_button_click(
                 .expect("State must be serializable"),
         )
         .expect("Must be able to write save file");
-        feedback_text_resource.text = Some("GAME SAVED !".into());
+        feedback_text_message_writer.write(FeedbackTextMessage {
+            text: Some("GAME SAVED !".into()),
+        });
     }
 }
 
@@ -140,7 +142,7 @@ fn spawn_load_button() -> impl Scene {
 
 pub fn on_load_button_click(
     interaction_query: Single<&Interaction, (With<LoadButton>, Changed<Interaction>)>,
-    mut feedback_text_resource: ResMut<FeedbackTextResource>,
+    mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     mut game_state_resource: ResMut<TurnResource>,
 ) {
     let interaction = interaction_query.into_inner();
@@ -152,7 +154,9 @@ pub fn on_load_button_click(
         )
         .expect("File content must be deserializable")
         .turn_count;
-        feedback_text_resource.text = Some("GAME LOADED !".into());
+        feedback_text_message_writer.write(FeedbackTextMessage {
+            text: Some("GAME LOADED !".into()),
+        });
     }
 }
 

@@ -8,7 +8,7 @@ pub mod buttons;
 pub use buttons::ButtonsPlugin;
 
 pub mod constants;
-pub use constants::*;
+pub(crate) use constants::*;
 
 pub mod fps_overlay;
 pub use fps_overlay::CustomFpsOverlayPlugin;
