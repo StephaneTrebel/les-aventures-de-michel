@@ -1,7 +1,6 @@
 use bevy::{math::vec2, prelude::*};
 use noisy_bevy::{fbm_simplex_2d, simplex_noise_2d_seeded};
-use rand::SeedableRng;
-use rand::{Rng, rngs::StdRng};
+use rand::{Rng, SeedableRng, rngs::StdRng};
 use std::ops::Range;
 
 use crate::plugins::map::{Map, MapCoordinates, Tile};
@@ -117,10 +116,9 @@ fn upsert_tile_in_map(
 ///
 /// Size are hard-coded so the only need parameter is the PRNG instance to generate
 /// seeds for the different layers (patch groups) that are applied on the map.
-pub fn generate_map() -> Map {
+pub fn generate_map(map_seed: u64) -> Map {
     info!("Generating map…");
-    let mut pseudo_rng_instance = StdRng::from_rng(&mut rand::rng());
-    let map_seed = pseudo_rng_instance.random_range(0..u64::MAX);
+    let mut pseudo_rng_instance = StdRng::seed_from_u64(map_seed);
     info!("Map seed: {map_seed}");
     let mut map: Map = Map::new();
 

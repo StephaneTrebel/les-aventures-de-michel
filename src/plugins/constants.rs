@@ -18,10 +18,5 @@ pub(crate) const MAX_SCALE: f32 = 2.5;
 // Animations
 pub(crate) const SPEED_CONSTANT: f32 = 0.005;
 
-#[derive(Resource, Serialize, Deserialize)]
-pub(crate) struct GameStateResource {
-    pub(crate) turn_count: u32,
-}
-
 pub(crate) const GAME_NAME: &str = "les-aventures-de-michel";
 pub(crate) const SAVE_FILE_NAME: &str = "save.ron";

@@ -1,4 +1,5 @@
 use bevy::math::{Vec2, Vec3};
+use serde::{Deserialize, Serialize};
 
 use crate::plugins::{
     FeatureLayer, MAP_HEIGHT, MAP_WIDTH, SPRITE_DISPLAY_SIZE, TerrainLayer, ZoneLayer,
@@ -60,7 +61,7 @@ impl From<Vec2> for MapCoordinates {
 /// - a Zone (Forest, Hill, Mountain, etc.)
 /// - a Feature (Food, Ore, Road, etc.)
 /// - a Unit (Settler, Soldier, Wagon, etc.) that is moving through it
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Tile {
     // pub unit: Option<UnitLayer>
     pub feature: Option<FeatureLayer>,
@@ -70,6 +71,7 @@ pub struct Tile {
 
 /// In-memory map for all gameplay and render purposes.
 /// This is the heart of the game.
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Map(Vec<Tile>);
 
 impl Map {

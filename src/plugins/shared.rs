@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::plugins::sprites::SpriteType;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TerrainLayer {
     Debug,
     Desert,
@@ -34,7 +36,7 @@ impl std::fmt::Display for TerrainLayer {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ZoneLayer {
     Forest,
     Hill,
@@ -65,7 +67,7 @@ impl std::fmt::Display for ZoneLayer {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum FeatureLayer {
     Corn,
     Fish,

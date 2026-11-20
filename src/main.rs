@@ -7,12 +7,15 @@ use bevy::{
 };
 use bevy_embedded_assets::{EmbeddedAssetPlugin, PluginMode};
 use plugins::constants::{WINDOW_PHYSICAL_HEIGHT, WINDOW_PHYSICAL_WIDTH, WINDOW_SCALE_FACTOR};
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
 
 use crate::plugins::main_menu::IsMainMenuShown;
+use crate::plugins::map::MapResource;
 use crate::plugins::{
     AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, FeedbackPlugin,
-    GameStateResource, KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin,
-    TurnPlugin, UiPlugin, UnitPlugin,
+    KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin, TurnPlugin, UiPlugin,
+    UnitPlugin,
 };
 use crate::state::AppState;
 
@@ -85,9 +88,15 @@ fn main() {
         UnitPlugin,
     ));
 
-    // Game state (Menu, Map, etc.)
+    // Game state machine (Menu, Map, etc.)
     app.init_state::<AppState>();
-    app.insert_resource::<GameStateResource>(GameStateResource { turn_count: 0 });
+
+    // Map generation
+    app.insert_resource(MapResource {
+        map: None,
+        seed: StdRng::from_rng(&mut rand::rng()).random_range(0..u64::MAX),
+    });
+
     app.add_sub_state::<IsMainMenuShown>();
     app.add_systems(OnEnter(AppState::Startup), startup_system);
 

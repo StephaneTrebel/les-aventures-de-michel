@@ -1,11 +1,9 @@
 use bevy::{
     app::{App, Plugin},
-    ecs::{
-        resource::Resource,
-        system::{Commands, ResMut},
-    },
+    ecs::{resource::Resource, system::ResMut},
     state::state::{NextState, OnEnter},
 };
+use serde::{Deserialize, Serialize};
 
 use crate::{
     plugins::map::{Map, draw_map, generator::generate_map},
@@ -21,15 +19,14 @@ impl Plugin for MapPlugin {
     }
 }
 
-#[derive(Resource)]
+#[derive(Resource, Serialize, Deserialize, Clone)]
 pub struct MapResource {
-    pub map: Map,
+    pub map: Option<Map>,
+    pub seed: u64,
 }
 
-fn setup_map(mut commands: Commands, mut next_state: ResMut<NextState<AppState>>) {
-    commands.insert_resource(MapResource {
-        map: generate_map(),
-    });
+fn setup_map(mut map_resource: ResMut<MapResource>, mut next_state: ResMut<NextState<AppState>>) {
+    map_resource.map = Some(generate_map(map_resource.seed));
 
     next_state.set(AppState::ReadyToDraw);
 }

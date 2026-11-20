@@ -7,7 +7,7 @@ use crate::{
     plugins::{
         MAP_HEIGHT, MAP_WIDTH, SPEED_CONSTANT, SPRITE_DISPLAY_SIZE,
         animation::{Animation, AnimationIndices, AnimationTimer, AnimationType},
-        map::{MapCoordinates, MapResource},
+        map::{Map, MapCoordinates, MapResource},
         selection::ClickedEntity,
         sprites::{SpriteAtlas, SpriteType, SpriteTypeVariant},
     },
@@ -33,7 +33,7 @@ fn draw_selector(mut commands: Commands, atlas: Res<SpriteAtlas>) {
 }
 
 fn reachable_distance(
-    map_resource: Res<MapResource>,
+    map: &Map,
     MapCoordinates(w, h): MapCoordinates,
     distance: u16,
 ) -> Vec<(i16, i16)> {
@@ -50,9 +50,7 @@ fn reachable_distance(
             let new_w: u16 = (iw + i) as u16;
             let new_h: u16 = (ih + j) as u16;
             if (i.abs() + j.abs() <= distance_signed)
-                && map_resource
-                    .map
-                    .is_movement_allowed(MapCoordinates(new_w, new_h))
+                && map.is_movement_allowed(MapCoordinates(new_w, new_h))
             {
                 tmp.push((i, j));
             }
@@ -242,16 +240,13 @@ fn display_unit_move_selectors(
     mut commands: Commands,
     atlas: Res<SpriteAtlas>,
     map_resource: Res<MapResource>,
-) {
+) -> Result<()> {
     let entity = unit_single.0;
     let transform = unit_single.1;
     let unit = unit_single.2;
 
-    for (x, y) in reachable_distance(
-        map_resource,
-        transform.translation.into(),
-        unit.movement_points,
-    ) {
+    let map = map_resource.map.as_ref().ok_or("No map defined")?;
+    for (x, y) in reachable_distance(map, transform.translation.into(), unit.movement_points) {
         let transformed_x =
             transform.translation.x + f32::from(x) * (f32::from(SPRITE_DISPLAY_SIZE));
         let transformed_y =
@@ -273,6 +268,7 @@ fn display_unit_move_selectors(
     debug!("Selecting unit {}/{}", command_entity.id(), unit_single.3);
     command_entity.remove::<SelectedEntity>();
     command_entity.insert(StartMovingEntity);
+    Ok(())
 }
 
 /// Component dedicated to the "selector" tile overlay
@@ -335,10 +331,12 @@ pub fn spawn_michel(
     mut commands: Commands,
     atlas: Res<SpriteAtlas>,
     map_resource: Res<MapResource>,
-) {
+) -> Result<()> {
     // Find a possible spawn point for Michel
     let mut map_coordinates = MapCoordinates(MAP_WIDTH / 2, MAP_HEIGHT / 2);
-    while !map_resource.map.is_movement_allowed(map_coordinates) {
+
+    let map = map_resource.map.as_ref().ok_or("No map defined")?;
+    while !map.is_movement_allowed(map_coordinates) {
         map_coordinates = MapCoordinates(map_coordinates.0 + 1, map_coordinates.1 + 1);
     }
 
@@ -384,4 +382,5 @@ pub fn spawn_michel(
         animation_indices,
         AnimationTimer(Timer::from_seconds(1., TimerMode::Repeating)),
     ));
+    Ok(())
 }

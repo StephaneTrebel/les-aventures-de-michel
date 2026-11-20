@@ -18,10 +18,10 @@ pub fn draw_map(
     atlas: Res<SpriteAtlas>,
     map_resource: Res<MapResource>,
     mut next_state: ResMut<NextState<AppState>>,
-) {
+) -> Result<()> {
     info!("Drawing map…");
 
-    let map = &map_resource.map;
+    let map = &map_resource.map.as_ref().ok_or_else(|| "No map to draw")?;
     for (index, tile) in map.iter().enumerate() {
         trace!("Map index: {index}");
         let map_coordinates: MapCoordinates = index.into();
@@ -80,6 +80,7 @@ pub fn draw_map(
 
     info!("Displaying main menu over map...");
     next_state.set(AppState::InGame);
+    Ok(())
 }
 
 /// Retrieve the adequate tileset indices to properly display a tile.

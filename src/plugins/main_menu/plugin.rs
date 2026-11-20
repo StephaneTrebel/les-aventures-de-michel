@@ -8,10 +8,11 @@ use ron::{
     from_str,
     ser::{PrettyConfig, to_string_pretty},
 };
+use serde::{Deserialize, Serialize};
 
 use crate::plugins::{
     GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown,
-    turn::TurnResource,
+    map::MapResource, turn::TurnResource,
 };
 
 #[derive(Component, Default, Clone)]
@@ -84,19 +85,30 @@ fn spawn_save_button() -> impl Scene {
     }
 }
 
+#[derive(Serialize, Deserialize)]
+struct GameState {
+    turn_resource: TurnResource,
+    map_resource: MapResource,
+}
+
 pub fn on_save_button_click(
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
-    game_state_resource: Res<TurnResource>,
+    turn_resource: Res<TurnResource>,
+    map_resource: Res<MapResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Save button click !");
         let save_path = get_data_dir().join(GAME_NAME);
         create_dir_all(&save_path).expect("Save path must be created");
+        let game_state: GameState = GameState {
+            turn_resource: turn_resource.into_inner().clone(),
+            map_resource: map_resource.into_inner().clone(),
+        };
         write(
             save_path.join(SAVE_FILE_NAME),
-            to_string_pretty(&game_state_resource.into_inner(), PrettyConfig::default())
+            to_string_pretty(&game_state, PrettyConfig::default())
                 .expect("State must be serializable"),
         )
         .expect("Must be able to write save file");
@@ -143,17 +155,23 @@ fn spawn_load_button() -> impl Scene {
 pub fn on_load_button_click(
     interaction_query: Single<&Interaction, (With<LoadButton>, Changed<Interaction>)>,
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
-    mut game_state_resource: ResMut<TurnResource>,
+    mut turn_resource: ResMut<TurnResource>,
+    mut map_resource: ResMut<MapResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
         info!("Load button click !");
-        game_state_resource.turn_count = from_str::<TurnResource>(
+        let game_state: GameState = from_str::<GameState>(
             &read_to_string(get_data_dir().join(GAME_NAME).join(SAVE_FILE_NAME))
                 .expect("Must be able to write save file"),
         )
-        .expect("File content must be deserializable")
-        .turn_count;
+        .expect("File content must be deserializable");
+
+        // TODO: Refactor this awful assignment…
+        turn_resource.turn_count = game_state.turn_resource.turn_count;
+        map_resource.map = game_state.map_resource.map;
+        map_resource.seed = game_state.map_resource.seed;
+
         feedback_text_message_writer.write(FeedbackTextMessage {
             text: Some("GAME LOADED !".into()),
         });
