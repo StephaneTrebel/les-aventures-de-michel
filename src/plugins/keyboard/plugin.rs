@@ -3,6 +3,7 @@ use bevy::prelude::*;
 use crate::{
     plugins::{
         main_menu::IsMainMenuShown,
+        map::MapElement,
         sprites::{SpriteAtlas, SpriteType},
         units::Unit,
     },
@@ -23,6 +24,7 @@ impl Plugin for KeyboardPlugin {
 pub fn draw_village(mut commands: Commands, atlas: Res<SpriteAtlas>) {
     info!("Drawing village sprite");
     commands.spawn((
+        MapElement,
         Name::new("Village"),
         atlas.sprite(SpriteType::Village, 0, None),
         Transform::from_xyz(0., 0., 0.0),
