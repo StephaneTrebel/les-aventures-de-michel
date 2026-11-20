@@ -10,6 +10,9 @@ pub use buttons::ButtonsPlugin;
 pub mod constants;
 pub(crate) use constants::*;
 
+pub mod feedback;
+pub use feedback::FeedbackPlugin;
+
 pub mod fps_overlay;
 pub use fps_overlay::CustomFpsOverlayPlugin;
 

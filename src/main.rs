@@ -10,9 +10,9 @@ use plugins::constants::{WINDOW_PHYSICAL_HEIGHT, WINDOW_PHYSICAL_WIDTH, WINDOW_S
 
 use crate::plugins::main_menu::IsMainMenuShown;
 use crate::plugins::{
-    AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, GameStateResource,
-    KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin, TurnPlugin, UiPlugin,
-    UnitPlugin,
+    AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, FeedbackPlugin,
+    GameStateResource, KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin,
+    TurnPlugin, UiPlugin, UnitPlugin,
 };
 use crate::state::AppState;
 
@@ -74,6 +74,7 @@ fn main() {
         CameraPlugin,
         #[cfg(debug_assertions)]
         CustomFpsOverlayPlugin,
+        FeedbackPlugin,
         KeyboardPlugin,
         MainMenuPlugin,
         MapPlugin,
