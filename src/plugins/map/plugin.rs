@@ -10,20 +10,25 @@ pub struct MapPlugin;
 
 impl Plugin for MapPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(AppState::MapGenerationStart), setup_map);
-        app.add_systems(OnEnter(AppState::ReadyToDraw), draw_map);
+        app.add_systems(OnEnter(AppState::GenerateMap), setup_map);
+        app.add_systems(OnEnter(AppState::DrawMap), draw_map);
     }
 }
 
 #[derive(Resource, Serialize, Deserialize, Clone)]
 pub struct MapResource {
     pub map: Option<Map>,
+}
+
+#[derive(Resource, Serialize, Deserialize, Clone)]
+pub struct SeedResource {
     pub seed: u64,
 }
 
 fn setup_map(
     mut commands: Commands,
     mut map_resource: ResMut<MapResource>,
+    seed_resource: Res<SeedResource>,
     mut next_state: ResMut<NextState<AppState>>,
     tile_component_query: Query<Entity, With<VisibleElement>>,
 ) {
@@ -33,8 +38,8 @@ fn setup_map(
     }
 
     // Regenerate Map
-    map_resource.map = Some(generate_map(map_resource.seed));
+    map_resource.map = Some(generate_map(seed_resource.into_inner().seed));
 
-    // Go to draw state
-    next_state.set(AppState::ReadyToDraw);
+    // Go to next state
+    next_state.set(AppState::DrawMap);
 }

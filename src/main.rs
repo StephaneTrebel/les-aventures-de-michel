@@ -11,7 +11,7 @@ use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 
 use crate::plugins::main_menu::IsMainMenuShown;
-use crate::plugins::map::MapResource;
+use crate::plugins::map::{MapResource, SeedResource};
 use crate::plugins::units::UnitResource;
 use crate::plugins::{
     AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, FeedbackPlugin,
@@ -92,12 +92,13 @@ fn main() {
     // Game state machine (Menu, Map, etc.)
     app.init_state::<AppState>();
 
-    // Map generation
-    let map_resource = MapResource {
-        map: None,
+    // Seed generation
+    app.insert_resource(SeedResource {
         seed: StdRng::from_rng(&mut rand::rng()).random_range(0..u64::MAX),
-    };
-    app.insert_resource(map_resource.clone());
+    });
+
+    // Map generation
+    app.insert_resource(MapResource { map: None });
 
     // Default unit generation
     app.insert_resource(UnitResource::default());

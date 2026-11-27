@@ -1,2 +1,2 @@
 mod plugin;
-pub use plugin::{ButtonsPlugin, FeedbackTextMessage};
+pub use plugin::ButtonsPlugin;

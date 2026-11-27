@@ -11,9 +11,12 @@ pub enum AppState {
     SpriteLoadInProgress,
     CreateSpriteAtlas,
 
-    // Map
-    MapGenerationStart,
-    ReadyToDraw,
+    GenerateMap,
+    DrawMap,
+
+    DrawUI,
+
+    DrawNonMapTiles,
 
     // Game running
     InGame,

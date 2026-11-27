@@ -1,7 +1,8 @@
 use bevy::prelude::*;
 
 use crate::{
-    plugins::{map::VisibleElement, turn::TurnResource, units::Unit}, state::AppState,
+    plugins::{map::VisibleElement, turn::TurnResource, units::Unit},
+    state::AppState,
 };
 
 #[derive(Component, Default, Clone)]
@@ -86,10 +87,12 @@ fn spawn_ui_layout() -> impl Scene {
     }
 }
 
-pub fn draw_map_ui(mut commands: Commands) {
+pub fn draw_ui(mut commands: Commands, mut next_state: ResMut<NextState<AppState>>) {
     debug!("Drawing Map UI…");
     commands.spawn_scene(spawn_ui_layout());
     debug!("Done drawing Map UI !");
+    // Go to next state
+    next_state.set(AppState::DrawNonMapTiles);
 }
 
 pub fn on_end_turn_button_click(
@@ -122,7 +125,7 @@ pub struct UiPlugin;
 
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(AppState::ReadyToDraw), draw_map_ui)
+        app.add_systems(OnEnter(AppState::DrawUI), draw_ui)
             .add_systems(
                 PreUpdate,
                 (

@@ -2,7 +2,7 @@ use bevy::prelude::*;
 
 use crate::{
     plugins::{
-        buttons::FeedbackTextMessage,
+        feedback::FeedbackTextMessage,
         main_menu::IsMainMenuShown,
         map::VisibleElement,
         sprites::{SpriteAtlas, SpriteType},
@@ -18,7 +18,7 @@ pub struct KeyboardPlugin;
 impl Plugin for KeyboardPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(PreUpdate, handle_input.run_if(in_state(AppState::InGame)))
-            .add_systems(OnEnter(AppState::ReadyToDraw), draw_village);
+            .add_systems(OnEnter(AppState::DrawNonMapTiles), draw_village);
     }
 }
 
@@ -35,10 +35,12 @@ pub fn draw_village(mut commands: Commands, atlas: Res<SpriteAtlas>) {
     ));
 }
 
+// TODO s/Single/Query :D
+// Because otherwise Michel disappear, and there are no units anymore for this
+// system to be triggered
 fn handle_input(
     mut commands: Commands,
     keyboard_input: Res<ButtonInput<KeyCode>>,
-    // TODO s/Single/Query :D
     unit: Single<(Entity, &Transform), (With<Unit>, Without<Village>)>,
     mut village: Single<(&mut Visibility, &mut Transform), With<Village>>,
     main_menu_current_state: Res<State<IsMainMenuShown>>,

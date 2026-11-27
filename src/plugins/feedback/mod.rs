@@ -1,2 +1,2 @@
 mod plugin;
-pub use plugin::FeedbackPlugin;
+pub use plugin::{FeedbackPlugin, FeedbackTextMessage};

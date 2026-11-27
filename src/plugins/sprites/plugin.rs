@@ -299,7 +299,7 @@ fn create_sprite_atlas(
 
     commands.remove_resource::<SpriteFolder>();
 
-    next_state.set(AppState::MapGenerationStart);
+    next_state.set(AppState::GenerateMap);
 }
 
 pub struct SpritePlugin;

@@ -326,6 +326,7 @@ impl From<&UnitType> for SpriteType {
 #[derive(Component, Serialize, Deserialize, Clone, Default)]
 pub struct Unit {
     pub(crate) spawn_coordinates: MapCoordinates,
+    #[allow(clippy::struct_field_names)]
     pub(crate) unit_type: UnitType,
     pub(crate) movement_speed: u16,
     pub(crate) movement_points: u16,
@@ -334,8 +335,8 @@ pub struct Unit {
 pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(AppState::ReadyToDraw), spawn_units);
-        app.add_systems(OnEnter(AppState::ReadyToDraw), draw_selector);
+        app.add_systems(OnEnter(AppState::DrawNonMapTiles), spawn_units);
+        app.add_systems(OnEnter(AppState::DrawNonMapTiles), draw_selector);
         app.add_systems(
             PreUpdate,
             (
@@ -391,9 +392,9 @@ pub fn spawn_units(
     mut commands: Commands,
     atlas: Res<SpriteAtlas>,
     game_state_unit_resource: Res<UnitResource>,
-    map_resource: Res<MapResource>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) {
-    let map = map_resource.map.as_ref().expect("No map available");
+    // let map = map_resource.map.as_ref().expect("No map available");
     for (index, unit) in game_state_unit_resource.unit_list.iter().enumerate() {
         let Unit {
             spawn_coordinates,
@@ -403,13 +404,14 @@ pub fn spawn_units(
         } = unit;
 
         // TODO This only applies to Michel. All other entities will be spawned (correctly)
+        // map_resource: Res<MapResource>,
         // Alternative idea: when starting the game for the first time, generate a save file with
         // Michel and load it immediately.
-        let mut temp_coordinates = spawn_coordinates.clone();
-        while !map.is_movement_allowed(*spawn_coordinates) {
-            temp_coordinates = MapCoordinates(spawn_coordinates.0 + 1, spawn_coordinates.1 + 1);
-        }
-        let position = std::convert::Into::<Vec2>::into(temp_coordinates).extend(21.);
+        // let mut temp_coordinates = *spawn_coordinates;
+        // while !map.is_movement_allowed(*spawn_coordinates) {
+        // temp_coordinates = MapCoordinates(spawn_coordinates.0 + 1, spawn_coordinates.1 + 1);
+        // }
+        // let position = std::convert::Into::<Vec2>::into(temp_coordinates).extend(21.);
 
         let animation_indices: AnimationIndices = get_animation_indices(unit_type, &atlas);
         commands.spawn((
@@ -424,10 +426,11 @@ pub fn spawn_units(
                 },
             ),
             Transform {
-                translation: position,
+                // translation: position,
+                translation: std::convert::Into::<Vec2>::into(*spawn_coordinates).extend(21.),
                 ..default()
             },
-            Name::new(format!("{}_{}", unit_type, index)),
+            Name::new(format!("{unit_type}_{index}")),
             unit.clone(),
             // Default animation is Idle
             Animation(AnimationType::Idle),
@@ -435,4 +438,6 @@ pub fn spawn_units(
             AnimationTimer(Timer::from_seconds(1., TimerMode::Repeating)),
         ));
     }
+    // Go to next state
+    next_state.set(AppState::InGame);
 }

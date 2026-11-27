@@ -13,9 +13,9 @@ use serde::{Deserialize, Serialize};
 use crate::{
     plugins::{
         GAME_NAME, SAVE_FILE_NAME,
-        buttons::FeedbackTextMessage,
+        feedback::FeedbackTextMessage,
         main_menu::state::IsMainMenuShown,
-        map::{MapResource, VisibleElement},
+        map::{SeedResource, VisibleElement},
         turn::TurnResource,
         units::UnitResource,
     },
@@ -96,22 +96,17 @@ fn spawn_save_button() -> impl Scene {
 }
 
 #[derive(Serialize, Deserialize)]
-struct GameStateGlobal {
-    turn_resource: TurnResource,
-    map_resource: MapResource,
-}
-
-#[derive(Serialize, Deserialize)]
 struct GameState {
-    global: GameStateGlobal,
-    unit_resource: UnitResource,
+    seed: SeedResource,
+    turn: TurnResource,
+    unit: UnitResource,
 }
 
 pub fn on_save_button_click(
     interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
+    seed_resource: Res<SeedResource>,
     turn_resource: Res<TurnResource>,
-    map_resource: Res<MapResource>,
     unit_resource: Res<UnitResource>,
 ) {
     let interaction = interaction_query.into_inner();
@@ -120,11 +115,9 @@ pub fn on_save_button_click(
         let save_path = get_data_dir().join(GAME_NAME);
         create_dir_all(&save_path).expect("Save path must be created");
         let game_state: GameState = GameState {
-            global: GameStateGlobal {
-                turn_resource: turn_resource.into_inner().clone(),
-                map_resource: map_resource.into_inner().clone(),
-            },
-            unit_resource: unit_resource.into_inner().clone(),
+            seed: seed_resource.into_inner().clone(),
+            turn: turn_resource.into_inner().clone(),
+            unit: unit_resource.into_inner().clone(),
         };
         write(
             save_path.join(SAVE_FILE_NAME),
@@ -176,8 +169,8 @@ fn spawn_load_button() -> impl Scene {
 pub fn on_load_button_click(
     interaction_query: Single<&Interaction, (With<LoadButton>, Changed<Interaction>)>,
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
+    mut seed_resource: ResMut<SeedResource>,
     mut turn_resource: ResMut<TurnResource>,
-    mut map_resource: ResMut<MapResource>,
     mut unit_resource: ResMut<UnitResource>,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
@@ -190,15 +183,15 @@ pub fn on_load_button_click(
         )
         .expect("File content must be deserializable");
 
-        *turn_resource = game_state.global.turn_resource;
-        *map_resource = game_state.global.map_resource;
-        *unit_resource = game_state.unit_resource;
+        *seed_resource = game_state.seed;
+        *turn_resource = game_state.turn;
+        *unit_resource = game_state.unit;
 
         feedback_text_message_writer.write(FeedbackTextMessage {
             text: Some("GAME LOADED !".into()),
         });
 
-        next_state.set(AppState::MapGenerationStart);
+        next_state.set(AppState::GenerateMap);
     }
 }
 

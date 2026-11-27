@@ -17,7 +17,7 @@ impl Plugin for FeedbackPlugin {
                 PreUpdate,
                 change_feedback_text.run_if(on_message::<FeedbackTextMessage>),
             )
-            .add_systems(OnEnter(AppState::ReadyToDraw), spawn_feedback_text)
+            .add_systems(OnEnter(AppState::DrawUI), spawn_feedback_text)
             .add_systems(PreUpdate, (elapse_feedback_text, change_feedback_text));
     }
 }

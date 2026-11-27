@@ -84,8 +84,9 @@ pub fn draw_map(
 
     info!("Done drawing map !");
 
-    info!("Displaying main menu over map...");
-    next_state.set(AppState::InGame);
+    // Go to next state
+    next_state.set(AppState::DrawUI);
+
     Ok(())
 }
 
