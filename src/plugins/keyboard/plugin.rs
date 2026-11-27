@@ -38,6 +38,7 @@ pub fn draw_village(mut commands: Commands, atlas: Res<SpriteAtlas>) {
 fn handle_input(
     mut commands: Commands,
     keyboard_input: Res<ButtonInput<KeyCode>>,
+    // TODO s/Single/Query :D
     unit: Single<(Entity, &Transform), (With<Unit>, Without<Village>)>,
     mut village: Single<(&mut Visibility, &mut Transform), With<Village>>,
     main_menu_current_state: Res<State<IsMainMenuShown>>,

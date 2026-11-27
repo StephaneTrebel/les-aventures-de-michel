@@ -2,6 +2,7 @@ use bevy::{
     color::palettes::css::{ROYAL_BLUE, TOMATO},
     prelude::*,
 };
+use serde::{Deserialize, Serialize};
 
 use crate::{
     plugins::{
@@ -300,19 +301,40 @@ pub struct StartMovingEntity;
 const SELECTOR_BASE_COLOR_TINT: Color = Color::Srgba(TOMATO);
 const MOVE_SELECTOR_COLOR_TINT: Color = Color::Srgba(ROYAL_BLUE);
 
-#[derive(Component)]
+#[derive(Component, Serialize, Deserialize, Clone, Default)]
+pub(crate) enum UnitType {
+    #[default]
+    Settler,
+}
+
+impl std::fmt::Display for UnitType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Settler => write!(f, "Settler"),
+        }
+    }
+}
+
+impl From<&UnitType> for SpriteType {
+    fn from(val: &UnitType) -> Self {
+        match val {
+            UnitType::Settler => SpriteType::Settler,
+        }
+    }
+}
+
+#[derive(Component, Serialize, Deserialize, Clone, Default)]
 pub struct Unit {
+    pub(crate) spawn_coordinates: MapCoordinates,
+    pub(crate) unit_type: UnitType,
     pub(crate) movement_speed: u16,
     pub(crate) movement_points: u16,
 }
 
-#[derive(Component)]
-pub struct Settler;
-
 pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(AppState::ReadyToDraw), spawn_michel);
+        app.add_systems(OnEnter(AppState::ReadyToDraw), spawn_units);
         app.add_systems(OnEnter(AppState::ReadyToDraw), draw_selector);
         app.add_systems(
             PreUpdate,
@@ -327,63 +349,90 @@ impl Plugin for UnitPlugin {
     }
 }
 
-/// Spawn our first settler !
-/// His name is "Michel"
-pub fn spawn_michel(
-    mut commands: Commands,
-    atlas: Res<SpriteAtlas>,
-    map_resource: Res<MapResource>,
-) -> Result<()> {
-    // Find a possible spawn point for Michel
-    let mut map_coordinates = MapCoordinates(MAP_WIDTH / 2, MAP_HEIGHT / 2);
+#[derive(Resource, Serialize, Deserialize, Clone)]
+pub struct UnitResource {
+    pub(crate) unit_list: Vec<Unit>,
+}
 
-    let map = map_resource.map.as_ref().ok_or("No map defined")?;
-    while !map.is_movement_allowed(map_coordinates) {
-        map_coordinates = MapCoordinates(map_coordinates.0 + 1, map_coordinates.1 + 1);
+impl Default for UnitResource {
+    fn default() -> Self {
+        let michel = Unit {
+            spawn_coordinates: MapCoordinates(MAP_WIDTH / 2, MAP_HEIGHT / 2),
+            unit_type: UnitType::Settler,
+            movement_speed: 2,
+            movement_points: 2,
+        };
+        Self {
+            unit_list: vec![michel],
+        }
     }
+}
 
-    let animation_indices = AnimationIndices {
+fn get_animation_indices(unit_type: &UnitType, atlas: &SpriteAtlas) -> AnimationIndices {
+    AnimationIndices {
         first: *atlas
             .indices
             .get(&SpriteTypeVariant {
-                sprite_type: SpriteType::Settler,
+                sprite_type: unit_type.into(),
                 variant: 0,
             })
             .unwrap_or_else(|| panic!("Unknow sprite type ")),
         last: *atlas
             .indices
             .get(&SpriteTypeVariant {
-                sprite_type: SpriteType::Settler,
+                sprite_type: unit_type.into(),
                 variant: 1,
             })
             .unwrap_or_else(|| panic!("Unknow sprite type ")),
-    };
+    }
+}
 
-    commands.spawn((
-        VisibleElement,
-        Sprite::from_atlas_image(
-            atlas.texture.clone(),
-            TextureAtlas {
-                layout: atlas.layout.clone(),
-                index: animation_indices.first,
+pub fn spawn_units(
+    mut commands: Commands,
+    atlas: Res<SpriteAtlas>,
+    game_state_unit_resource: Res<UnitResource>,
+    map_resource: Res<MapResource>,
+) {
+    let map = map_resource.map.as_ref().expect("No map available");
+    for (index, unit) in game_state_unit_resource.unit_list.iter().enumerate() {
+        let Unit {
+            spawn_coordinates,
+            unit_type,
+            movement_speed: _,
+            movement_points: _,
+        } = unit;
+
+        // TODO This only applies to Michel. All other entities will be spawned (correctly)
+        // Alternative idea: when starting the game for the first time, generate a save file with
+        // Michel and load it immediately.
+        let mut temp_coordinates = spawn_coordinates.clone();
+        while !map.is_movement_allowed(*spawn_coordinates) {
+            temp_coordinates = MapCoordinates(spawn_coordinates.0 + 1, spawn_coordinates.1 + 1);
+        }
+        let position = std::convert::Into::<Vec2>::into(temp_coordinates).extend(21.);
+
+        let animation_indices: AnimationIndices = get_animation_indices(unit_type, &atlas);
+        commands.spawn((
+            Moveable,
+            VisibleElement,
+            Pickable::default(),
+            Sprite::from_atlas_image(
+                atlas.texture.clone(),
+                TextureAtlas {
+                    layout: atlas.layout.clone(),
+                    index: animation_indices.first,
+                },
+            ),
+            Transform {
+                translation: position,
+                ..default()
             },
-        ),
-        Transform {
-            translation: std::convert::Into::<Vec2>::into(map_coordinates).extend(21.),
-            ..default()
-        },
-        Pickable::default(),
-        Name::new("Michel"),
-        Unit {
-            movement_speed: 2,
-            movement_points: 2,
-        },
-        Settler,
-        Moveable,
-        // Default animation is Idle
-        Animation(AnimationType::Idle),
-        animation_indices,
-        AnimationTimer(Timer::from_seconds(1., TimerMode::Repeating)),
-    ));
-    Ok(())
+            Name::new(format!("{}_{}", unit_type, index)),
+            unit.clone(),
+            // Default animation is Idle
+            Animation(AnimationType::Idle),
+            animation_indices,
+            AnimationTimer(Timer::from_seconds(1., TimerMode::Repeating)),
+        ));
+    }
 }

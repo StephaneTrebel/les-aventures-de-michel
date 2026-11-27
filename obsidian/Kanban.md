@@ -33,6 +33,8 @@ kanban-plugin: board
 - [ ] [[pipeline_build]]
 - [ ] [[refactor_sprite_loading]]
 - [ ] [[custom_unit_animation_speed]]
+- [ ] [[present the option of loading an existing game, or starting a new one]]
+- [ ] [[Propose multiple (but fixed) save slots]]
 
 
 ## In Progress
@@ -86,6 +88,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[false,false,true],"metadata-keys":[{"metadataKey":"description","label":"Description","shouldHideLabel":false,"containsMarkdown":false}],"move-tags":true,"tag-action":"kanban","tag-colors":[{"tagKey":"#phase","color":"rgba(236, 250, 137, 1)","backgroundColor":""}],"new-card-insertion-method":"prepend","full-list-lane-width":false}
+{"kanban-plugin":"board","list-collapse":[false,false,true],"metadata-keys":[{"metadataKey":"description","label":"Description","shouldHideLabel":false,"containsMarkdown":false}],"move-tags":true,"tag-action":"kanban","tag-colors":[{"tagKey":"#phase","color":"rgba(236, 250, 137, 1)","backgroundColor":""}],"new-card-insertion-method":"append","full-list-lane-width":false}
 ```
 %%

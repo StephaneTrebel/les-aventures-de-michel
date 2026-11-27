@@ -12,8 +12,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     plugins::{
-        GAME_NAME, SAVE_FILE_NAME, buttons::FeedbackTextMessage, main_menu::state::IsMainMenuShown, map::{MapResource, VisibleElement}, turn::TurnResource,
-    }, state::AppState,
+        GAME_NAME, SAVE_FILE_NAME,
+        buttons::FeedbackTextMessage,
+        main_menu::state::IsMainMenuShown,
+        map::{MapResource, VisibleElement},
+        turn::TurnResource,
+        units::UnitResource,
+    },
+    state::AppState,
 };
 
 #[derive(Component, Default, Clone)]
@@ -90,9 +96,15 @@ fn spawn_save_button() -> impl Scene {
 }
 
 #[derive(Serialize, Deserialize)]
-struct GameState {
+struct GameStateGlobal {
     turn_resource: TurnResource,
     map_resource: MapResource,
+}
+
+#[derive(Serialize, Deserialize)]
+struct GameState {
+    global: GameStateGlobal,
+    unit_resource: UnitResource,
 }
 
 pub fn on_save_button_click(
@@ -100,6 +112,7 @@ pub fn on_save_button_click(
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     turn_resource: Res<TurnResource>,
     map_resource: Res<MapResource>,
+    unit_resource: Res<UnitResource>,
 ) {
     let interaction = interaction_query.into_inner();
     if *interaction == Interaction::Pressed {
@@ -107,8 +120,11 @@ pub fn on_save_button_click(
         let save_path = get_data_dir().join(GAME_NAME);
         create_dir_all(&save_path).expect("Save path must be created");
         let game_state: GameState = GameState {
-            turn_resource: turn_resource.into_inner().clone(),
-            map_resource: map_resource.into_inner().clone(),
+            global: GameStateGlobal {
+                turn_resource: turn_resource.into_inner().clone(),
+                map_resource: map_resource.into_inner().clone(),
+            },
+            unit_resource: unit_resource.into_inner().clone(),
         };
         write(
             save_path.join(SAVE_FILE_NAME),
@@ -162,6 +178,7 @@ pub fn on_load_button_click(
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     mut turn_resource: ResMut<TurnResource>,
     mut map_resource: ResMut<MapResource>,
+    mut unit_resource: ResMut<UnitResource>,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
     let interaction = interaction_query.into_inner();
@@ -173,10 +190,9 @@ pub fn on_load_button_click(
         )
         .expect("File content must be deserializable");
 
-        // TODO: Refactor this awful assignment…
-        turn_resource.turn_count = game_state.turn_resource.turn_count;
-        map_resource.map = game_state.map_resource.map;
-        map_resource.seed = game_state.map_resource.seed;
+        *turn_resource = game_state.global.turn_resource;
+        *map_resource = game_state.global.map_resource;
+        *unit_resource = game_state.unit_resource;
 
         feedback_text_message_writer.write(FeedbackTextMessage {
             text: Some("GAME LOADED !".into()),

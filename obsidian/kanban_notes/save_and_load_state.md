@@ -37,12 +37,12 @@ We need to be able to save and load a game. The game "State" will ultimately com
 - [x] Loading State upon clicking "Load" button:
     - [x] Open the save file (always the same for now)
     - [x] Read game "State" (as defined in [[#WHAT]])
-    - [x] Update game "State" accordingly
+    - [ ] Update game "State" accordingly
     - [x] Player feedback "The game has been loaded"
 - [x] Refactor into an abstraction/dedicated plugin
-- [ ] Mask feedback after 500ms to avoid clutter
+- [x] Mask feedback after 500ms to avoid clutter
 
 ## Lessons Learned/Next steps
 
-- When starting a game, do not automatically start a new game: present the option of loading an existing game, or starting a new one
-- Propose to name the saved/loaded file (File explorer ? See `dirs` crate) OR Propose multiple (but fixed) save slots
+- When starting a game, do not automatically start a new game: [[present the option of loading an existing game, or starting a new one]]
+- Propose to name the saved/loaded file (File explorer ? See `dirs` crate) OR [[Propose multiple (but fixed) save slots]]

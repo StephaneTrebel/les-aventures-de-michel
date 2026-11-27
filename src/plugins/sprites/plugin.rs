@@ -2,6 +2,7 @@ use bevy::app::{App, Plugin};
 use bevy::platform::collections::HashMap;
 use bevy::sprite::{SpritePickingMode, SpritePickingSettings};
 use bevy::{asset::LoadedFolder, image::ImageSampler, prelude::*};
+use serde::{Deserialize, Serialize};
 
 use crate::state::AppState;
 
@@ -75,7 +76,7 @@ fn create_texture_atlas(
 }
 
 /// Terrains are the base layers of all tiles
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SpriteType {
     Selector,
 
@@ -95,6 +96,12 @@ pub enum SpriteType {
     Settler,
 
     Village,
+}
+
+impl Default for SpriteType {
+    fn default() -> Self {
+        Self::Debug
+    }
 }
 
 impl std::fmt::Display for SpriteType {

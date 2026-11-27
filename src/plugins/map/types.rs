@@ -7,7 +7,7 @@ use crate::plugins::{
 
 /// Coordinates on the "business logic" map which is stored
 /// as a continuous list of Tiles
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, Default)]
 pub struct MapCoordinates(pub u16, pub u16);
 
 impl std::fmt::Display for MapCoordinates {
