@@ -18,7 +18,7 @@ use crate::{
         main_menu::state::IsMainMenuShown,
         map::{SeedResource, VisibleElement},
         turn::TurnResource,
-        units::UnitResource,
+        units::{Unit, UnitResource},
     },
     state::AppState,
 };
@@ -100,7 +100,7 @@ fn spawn_save_button() -> impl Scene {
 struct GameState {
     seed: SeedResource,
     turn: TurnResource,
-    unit: UnitResource,
+    unit_list: Vec<Unit>,
 }
 
 pub fn on_save_button_click(
@@ -108,7 +108,7 @@ pub fn on_save_button_click(
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     seed_resource: Res<SeedResource>,
     turn_resource: Res<TurnResource>,
-    unit_resource: Res<UnitResource>,
+    units_query: Query<(&Unit, &Transform)>,
 ) {
     info!("Save button click !");
     let save_path = get_data_dir().join(GAME_NAME);
@@ -116,7 +116,14 @@ pub fn on_save_button_click(
     let game_state: GameState = GameState {
         seed: seed_resource.into_inner().clone(),
         turn: turn_resource.into_inner().clone(),
-        unit: unit_resource.into_inner().clone(),
+        unit_list: units_query
+            .into_iter()
+            .map(|(unit, transform)| Unit {
+                spawn_coordinates: transform.translation.xy().into(),
+                unit_type: unit.unit_type.clone(),
+                ..*unit
+            })
+            .collect(),
     };
     write(
         save_path.join(SAVE_FILE_NAME),
@@ -180,7 +187,9 @@ pub fn on_load_button_click(
 
     *seed_resource = game_state.seed;
     *turn_resource = game_state.turn;
-    *unit_resource = game_state.unit;
+    *unit_resource = UnitResource {
+        unit_list: game_state.unit_list,
+    };
 
     feedback_text_message_writer.write(FeedbackTextMessage {
         text: Some("GAME LOADED !".into()),
