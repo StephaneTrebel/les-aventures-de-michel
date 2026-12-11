@@ -11,6 +11,7 @@ pub enum AppState {
     SpriteLoadInProgress,
     CreateSpriteAtlas,
 
+    // Initialization/Saved game loading starts here !
     GenerateMap,
     DrawMap,
 
