@@ -246,9 +246,13 @@ fn spawn_main_menu_layout() -> impl Scene {
         Pickable::IGNORE
         Children [
            @spawn_main_title()
+           --
            @spawn_save_button()
+           --
            @spawn_load_button()
+           --
            @spawn_exit_button()
+           --
            @spawn_toggle_escape_textbox()
         ]
     }

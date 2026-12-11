@@ -83,6 +83,7 @@ fn spawn_ui_layout() -> impl Scene {
         Pickable::IGNORE
         Children [
            @spawn_turn_counter()
+           --
            @spawn_end_turn_button()
         ]
     }
