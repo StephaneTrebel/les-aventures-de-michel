@@ -9,6 +9,7 @@ kanban-plugin: board
 
 ## Backlog
 
+- [ ] [[Forgejo permacodeur.fr]]
 - [ ] [[migrate_to_Bevy_0.20]]
 - [ ] [[use_wave_function_collapse_for_map_generation]]
 - [ ] [[fog_of_war]]
@@ -35,7 +36,6 @@ kanban-plugin: board
 - [ ] [[custom_unit_animation_speed]]
 - [ ] [[present the option of loading an existing game, or starting a new one]]
 - [ ] [[Propose multiple (but fixed) save slots]]
-- [ ] [[Forgejo permacodeur.fr]]
 
 
 ## In Progress
