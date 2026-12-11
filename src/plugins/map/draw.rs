@@ -21,6 +21,7 @@ pub fn draw_map(
     atlas: Res<SpriteAtlas>,
     map_resource: Res<MapResource>,
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) -> Result<()> {
     info!("Drawing map…");
 
@@ -84,7 +85,7 @@ pub fn draw_map(
 
     info!("Done drawing map !");
 
-    current_state.next();
+    next_state.set(current_state.next());
 
     Ok(())
 }

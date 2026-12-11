@@ -88,11 +88,15 @@ fn spawn_ui_layout() -> impl Scene {
     }
 }
 
-pub fn draw_ui(mut commands: Commands, current_state: Res<State<AppState>>) {
+pub fn draw_ui(
+    mut commands: Commands,
+    current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
+) {
     debug!("Drawing Map UI…");
     commands.spawn_scene(spawn_ui_layout());
     debug!("Done drawing Map UI !");
-    current_state.next();
+    next_state.set(current_state.next());
 }
 
 pub fn on_end_turn_button_click(

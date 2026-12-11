@@ -30,6 +30,7 @@ fn setup_map(
     mut map_resource: ResMut<MapResource>,
     seed_resource: Res<SeedResource>,
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
     tile_component_query: Query<Entity, With<VisibleElement>>,
 ) {
     // Purge existing tiles, selector, etc.
@@ -40,5 +41,5 @@ fn setup_map(
     // Regenerate Map
     map_resource.map = Some(generate_map(seed_resource.into_inner().seed));
 
-    current_state.next();
+    next_state.set(current_state.next());
 }

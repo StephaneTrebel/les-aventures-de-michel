@@ -170,6 +170,7 @@ pub fn on_load_button_click(
     mut turn_resource: ResMut<TurnResource>,
     mut unit_resource: ResMut<UnitResource>,
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) {
     info!("Load button click !");
     let game_state: GameState = from_str::<GameState>(
@@ -186,7 +187,7 @@ pub fn on_load_button_click(
         text: Some("GAME LOADED !".into()),
     });
 
-    current_state.next();
+    next_state.set(current_state.next());
 }
 
 #[derive(Component, Default, Clone)]

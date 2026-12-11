@@ -17,22 +17,24 @@ fn load_sprite_folder(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) {
     commands.insert_resource(SpriteFolder(
         asset_server.load_folder(SPRITE_DIRECTORY_NAME),
     ));
-    current_state.next();
+    next_state.set(current_state.next());
 }
 
 /// Advance the `AppState` once all images handles have been loaded by the `AssetServer`
 fn check_sprite_folder_load(
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
     sprite_folder: Res<SpriteFolder>,
     mut events: MessageReader<AssetEvent<LoadedFolder>>,
 ) {
     for event in events.read() {
         if event.is_loaded_with_dependencies(&sprite_folder.0) {
-            current_state.next();
+            next_state.set(current_state.next());
         }
     }
 }
@@ -242,6 +244,7 @@ fn create_sprite_atlas(
     mut texture_atlases_layout_assets: ResMut<Assets<TextureAtlasLayout>>,
     mut texture_assets: ResMut<Assets<Image>>,
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) {
     // Build texture atlas that will contain all sprites from loaded folder
     let (texture_atlas_layout, texture_atlas_sources, texture_atlas_image) = create_texture_atlas(
@@ -294,7 +297,7 @@ fn create_sprite_atlas(
 
     commands.remove_resource::<SpriteFolder>();
 
-    current_state.next();
+    next_state.set(current_state.next());
 }
 
 pub struct SpritePlugin;

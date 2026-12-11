@@ -111,11 +111,10 @@ fn main() {
     app.run();
 }
 
-fn startup_system(current_state: Res<State<AppState>>) {
+fn startup_system(
+    current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
+) {
     info!("Startup...");
-    current_state.next();
-    // TODO Do the same with AppState do this with only one call to a "set_next_state" mutable
-    // method
-    // main_menu_current_state: Res<State<IsMainMenuShown>>,
-    // mut main_menu_next_state: ResMut<NextState<IsMainMenuShown>>,
+    next_state.set(current_state.next());
 }

@@ -393,6 +393,7 @@ pub fn spawn_units(
     atlas: Res<SpriteAtlas>,
     game_state_unit_resource: Res<UnitResource>,
     current_state: Res<State<AppState>>,
+    mut next_state: ResMut<NextState<AppState>>,
 ) {
     // let map = map_resource.map.as_ref().expect("No map available");
     for (index, unit) in game_state_unit_resource.unit_list.iter().enumerate() {
@@ -438,5 +439,5 @@ pub fn spawn_units(
             AnimationTimer(Timer::from_seconds(1., TimerMode::Repeating)),
         ));
     }
-    current_state.next();
+    next_state.set(current_state.next());
 }
