@@ -6,7 +6,7 @@ description: Save and Load Game "State"
 ## WHAT
 We need to be able to save and load a game. The game "State" will ultimately comprise :
 
-- The Map
+- The Map seed
 - Units "State" (positions and remaining movement points)
 - Turn count
 
@@ -37,7 +37,7 @@ We need to be able to save and load a game. The game "State" will ultimately com
 - [x] Loading State upon clicking "Load" button:
     - [x] Open the save file (always the same for now)
     - [x] Read game "State" (as defined in [[#WHAT]])
-    - [ ] Update game "State" accordingly
+    - [x] Update game "State" accordingly
     - [x] Player feedback "The game has been loaded"
 - [x] Refactor into an abstraction/dedicated plugin
 - [x] Mask feedback after 500ms to avoid clutter
