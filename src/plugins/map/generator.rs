@@ -1,6 +1,7 @@
 use bevy::{math::vec2, prelude::*};
 use noisy_bevy::{fbm_simplex_2d, simplex_noise_2d_seeded};
-use rand::{Rng, SeedableRng, rngs::StdRng};
+use rand::RngExt;
+use rand::{SeedableRng, rngs::StdRng};
 use std::ops::Range;
 
 use crate::plugins::map::{Map, MapCoordinates, Tile};

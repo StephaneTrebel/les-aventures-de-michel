@@ -14,25 +14,25 @@ const SPRITE_DIRECTORY_NAME: &str = "sprites";
 
 /// Load an image folder into the `AssetServer`
 fn load_sprite_folder(
-    mut next_state: ResMut<NextState<AppState>>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
+    current_state: Res<State<AppState>>,
 ) {
     commands.insert_resource(SpriteFolder(
         asset_server.load_folder(SPRITE_DIRECTORY_NAME),
     ));
-    next_state.set(AppState::SpriteLoadInProgress);
+    current_state.next();
 }
 
 /// Advance the `AppState` once all images handles have been loaded by the `AssetServer`
 fn check_sprite_folder_load(
-    mut next_state: ResMut<NextState<AppState>>,
+    current_state: Res<State<AppState>>,
     sprite_folder: Res<SpriteFolder>,
     mut events: MessageReader<AssetEvent<LoadedFolder>>,
 ) {
     for event in events.read() {
         if event.is_loaded_with_dependencies(&sprite_folder.0) {
-            next_state.set(AppState::CreateSpriteAtlas);
+            current_state.next();
         }
     }
 }
@@ -76,11 +76,12 @@ fn create_texture_atlas(
 }
 
 /// Terrains are the base layers of all tiles
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 pub enum SpriteType {
     Selector,
 
     Corn,
+    #[default]
     Debug,
     Desert,
     Fish,
@@ -96,12 +97,6 @@ pub enum SpriteType {
     Settler,
 
     Village,
-}
-
-impl Default for SpriteType {
-    fn default() -> Self {
-        Self::Debug
-    }
 }
 
 impl std::fmt::Display for SpriteType {
@@ -246,7 +241,7 @@ fn create_sprite_atlas(
 
     mut texture_atlases_layout_assets: ResMut<Assets<TextureAtlasLayout>>,
     mut texture_assets: ResMut<Assets<Image>>,
-    mut next_state: ResMut<NextState<AppState>>,
+    current_state: Res<State<AppState>>,
 ) {
     // Build texture atlas that will contain all sprites from loaded folder
     let (texture_atlas_layout, texture_atlas_sources, texture_atlas_image) = create_texture_atlas(
@@ -299,7 +294,7 @@ fn create_sprite_atlas(
 
     commands.remove_resource::<SpriteFolder>();
 
-    next_state.set(AppState::GenerateMap);
+    current_state.next();
 }
 
 pub struct SpritePlugin;

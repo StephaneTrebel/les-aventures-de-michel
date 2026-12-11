@@ -1,14 +1,15 @@
-use bevy::dev_tools::picking_debug::{DebugPickingMode, DebugPickingPlugin};
 use bevy::log::{Level, LogPlugin};
 use bevy::winit::WinitSettings;
 use bevy::{
     prelude::*,
     window::{PresentMode, WindowLevel, WindowResolution},
 };
+use bevy_dev_tools::picking_debug::{DebugPickingMode, DebugPickingPlugin};
 use bevy_embedded_assets::{EmbeddedAssetPlugin, PluginMode};
 use plugins::constants::{WINDOW_PHYSICAL_HEIGHT, WINDOW_PHYSICAL_WIDTH, WINDOW_SCALE_FACTOR};
+use rand::RngExt;
+use rand::SeedableRng;
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
 
 use crate::plugins::main_menu::IsMainMenuShown;
 use crate::plugins::map::{MapResource, SeedResource};
@@ -110,7 +111,11 @@ fn main() {
     app.run();
 }
 
-fn startup_system(mut next_state: ResMut<NextState<AppState>>) {
+fn startup_system(current_state: Res<State<AppState>>) {
     info!("Startup...");
-    next_state.set(AppState::SpriteLoadStart);
+    current_state.next();
+    // TODO Do the same with AppState do this with only one call to a "set_next_state" mutable
+    // method
+    // main_menu_current_state: Res<State<IsMainMenuShown>>,
+    // mut main_menu_next_state: ResMut<NextState<IsMainMenuShown>>,
 }

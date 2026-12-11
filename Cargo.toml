@@ -18,7 +18,8 @@ unwrap_used = "deny"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "debug", "bevy_dev_tools", "trace", "sprite_picking"] }
+bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "debug", "trace", "sprite_picking"] }
+bevy_dev_tools = { version = "0.20.1", default-features = false, features = ["render"] }
 bevy_embedded_assets = "0.17.0"
 bevy_state = "0.20.1"
 dirs = "7.0"

@@ -21,3 +21,20 @@ pub enum AppState {
     // Game running
     InGame,
 }
+
+impl AppState {
+    pub fn next(self) -> Self {
+        let next_state = match self {
+            Self::Startup => Self::SpriteLoadStart,
+            Self::SpriteLoadStart => Self::SpriteLoadInProgress,
+            Self::SpriteLoadInProgress => Self::CreateSpriteAtlas,
+            Self::CreateSpriteAtlas => Self::GenerateMap,
+            Self::GenerateMap => Self::DrawMap,
+            Self::DrawMap => Self::DrawUI,
+            Self::DrawUI => Self::DrawNonMapTiles,
+            _ => Self::InGame,
+        };
+        debug!("Next State is:{next_state:?}");
+        next_state
+    }
+}

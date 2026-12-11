@@ -1,9 +1,10 @@
+use bevy::ui_widgets::Button;
 use std::{
     fs::{create_dir_all, read_to_string, write},
     path::PathBuf,
 };
 
-use bevy::prelude::*;
+use bevy::{prelude::*, ui::Pressed};
 use ron::{
     from_str,
     ser::{PrettyConfig, to_string_pretty},
@@ -34,10 +35,10 @@ fn spawn_main_title() -> impl Scene {
             justify_content: JustifyContent::Center,
             margin: UiRect { left: px(10), right: px(10), top:px(10), bottom: px(30)}
         }
-        Children [(
+        Children [
             Name::new("Main Menu Sprite")
             ImageNode { image: "main_menu.png" }
-        )]
+        ]
     }
 }
 
@@ -53,14 +54,14 @@ fn spawn_toggle_escape_textbox() -> impl Scene {
             margin: UiRect::all(px(10)),
         }
         BackgroundColor(Color::srgba(0.0,0.0,0.0,0.8))
-        Children [(
+        Children [
             Name::new("Toggle Escape textbox Text")
             Text::new("Press escape to show/hide menu")
             TextFont {
                 font_size: FontSize::Px(13.0),
             }
             TextColor(Color::srgb(0.9, 0.9, 0.9))
-        )]
+        ]
     }
 }
 
@@ -84,14 +85,14 @@ fn spawn_save_button() -> impl Scene {
         }
         BorderColor::all(Color::WHITE)
         BackgroundColor(Color::BLACK)
-        Children [(
+        Children [
             Name::new("Save button text")
             Text::new("Save Game")
             TextFont {
                 font_size: FontSize::Px(13.0),
             }
             TextColor(Color::srgb(0.9, 0.9, 0.9))
-        )]
+        ]
     }
 }
 
@@ -103,32 +104,28 @@ struct GameState {
 }
 
 pub fn on_save_button_click(
-    interaction_query: Single<&Interaction, (With<SaveButton>, Changed<Interaction>)>,
+    _: Single<&Pressed, (With<SaveButton>, Changed<Pressed>)>,
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     seed_resource: Res<SeedResource>,
     turn_resource: Res<TurnResource>,
     unit_resource: Res<UnitResource>,
 ) {
-    let interaction = interaction_query.into_inner();
-    if *interaction == Interaction::Pressed {
-        info!("Save button click !");
-        let save_path = get_data_dir().join(GAME_NAME);
-        create_dir_all(&save_path).expect("Save path must be created");
-        let game_state: GameState = GameState {
-            seed: seed_resource.into_inner().clone(),
-            turn: turn_resource.into_inner().clone(),
-            unit: unit_resource.into_inner().clone(),
-        };
-        write(
-            save_path.join(SAVE_FILE_NAME),
-            to_string_pretty(&game_state, PrettyConfig::default())
-                .expect("State must be serializable"),
-        )
-        .expect("Must be able to write save file");
-        feedback_text_message_writer.write(FeedbackTextMessage {
-            text: Some("GAME SAVED !".into()),
-        });
-    }
+    info!("Save button click !");
+    let save_path = get_data_dir().join(GAME_NAME);
+    create_dir_all(&save_path).expect("Save path must be created");
+    let game_state: GameState = GameState {
+        seed: seed_resource.into_inner().clone(),
+        turn: turn_resource.into_inner().clone(),
+        unit: unit_resource.into_inner().clone(),
+    };
+    write(
+        save_path.join(SAVE_FILE_NAME),
+        to_string_pretty(&game_state, PrettyConfig::default()).expect("State must be serializable"),
+    )
+    .expect("Must be able to write save file");
+    feedback_text_message_writer.write(FeedbackTextMessage {
+        text: Some("GAME SAVED !".into()),
+    });
 }
 
 fn get_data_dir() -> PathBuf {
@@ -155,44 +152,41 @@ fn spawn_load_button() -> impl Scene {
         }
         BorderColor::all(Color::WHITE)
         BackgroundColor(Color::BLACK)
-        Children [(
+        Children [
             Name::new("Load button text")
             Text::new("Load Game")
             TextFont {
                 font_size: FontSize::Px(13.0),
             }
             TextColor(Color::srgb(0.9, 0.9, 0.9))
-        )]
+        ]
     }
 }
 
 pub fn on_load_button_click(
-    interaction_query: Single<&Interaction, (With<LoadButton>, Changed<Interaction>)>,
+    _: Single<&Pressed, (With<LoadButton>, Changed<Pressed>)>,
     mut feedback_text_message_writer: MessageWriter<FeedbackTextMessage>,
     mut seed_resource: ResMut<SeedResource>,
     mut turn_resource: ResMut<TurnResource>,
     mut unit_resource: ResMut<UnitResource>,
-    mut next_state: ResMut<NextState<AppState>>,
+    current_state: Res<State<AppState>>,
 ) {
-    let interaction = interaction_query.into_inner();
-    if *interaction == Interaction::Pressed {
-        info!("Load button click !");
-        let game_state: GameState = from_str::<GameState>(
-            &read_to_string(get_data_dir().join(GAME_NAME).join(SAVE_FILE_NAME))
-                .expect("Must be able to write save file"),
-        )
-        .expect("File content must be deserializable");
+    info!("Load button click !");
+    let game_state: GameState = from_str::<GameState>(
+        &read_to_string(get_data_dir().join(GAME_NAME).join(SAVE_FILE_NAME))
+            .expect("Must be able to write save file"),
+    )
+    .expect("File content must be deserializable");
 
-        *seed_resource = game_state.seed;
-        *turn_resource = game_state.turn;
-        *unit_resource = game_state.unit;
+    *seed_resource = game_state.seed;
+    *turn_resource = game_state.turn;
+    *unit_resource = game_state.unit;
 
-        feedback_text_message_writer.write(FeedbackTextMessage {
-            text: Some("GAME LOADED !".into()),
-        });
+    feedback_text_message_writer.write(FeedbackTextMessage {
+        text: Some("GAME LOADED !".into()),
+    });
 
-        next_state.set(AppState::GenerateMap);
-    }
+    current_state.next();
 }
 
 #[derive(Component, Default, Clone)]
@@ -215,26 +209,23 @@ fn spawn_exit_button() -> impl Scene {
         }
         BorderColor::all(Color::WHITE)
         BackgroundColor(Color::BLACK)
-        Children [(
+        Children [
             Name::new("Exit button text")
             Text::new("Exit")
             TextFont {
                 font_size: FontSize::Px(13.0),
             }
             TextColor(Color::srgb(0.9, 0.9, 0.9))
-        )]
+        ]
     }
 }
 
 pub fn on_exit_button_click(
     mut commands: Commands,
-    interaction_query: Single<&Interaction, (With<ExitButton>, Changed<Interaction>)>,
+    _: Single<&Pressed, (With<ExitButton>, Changed<Pressed>)>,
 ) {
-    let interaction = interaction_query.into_inner();
-    if *interaction == Interaction::Pressed {
-        info!("Exit button click !");
-        commands.write_message(AppExit::Success);
-    }
+    info!("Exit button click !");
+    commands.write_message(AppExit::Success);
 }
 
 fn spawn_main_menu_layout() -> impl Scene {
@@ -253,11 +244,11 @@ fn spawn_main_menu_layout() -> impl Scene {
         }
         Pickable::IGNORE
         Children [
-           spawn_main_title(),
-           spawn_save_button(),
-           spawn_load_button(),
-           spawn_exit_button(),
-           spawn_toggle_escape_textbox()
+           @spawn_main_title()
+           @spawn_save_button()
+           @spawn_load_button()
+           @spawn_exit_button()
+           @spawn_toggle_escape_textbox()
         ]
     }
 }

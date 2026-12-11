@@ -1,8 +1,5 @@
-use bevy::{
-    dev_tools::fps_overlay::{FpsOverlayConfig, FpsOverlayPlugin, FrameTimeGraphConfig},
-    prelude::*,
-    text::FontSmoothing,
-};
+use bevy::{prelude::*, text::FontSmoothing};
+use bevy_dev_tools::fps_overlay::{FpsOverlayConfig, FpsOverlayPlugin, FrameTimeGraphConfig};
 
 pub struct CustomFpsOverlayPlugin;
 

@@ -20,7 +20,7 @@ pub fn draw_map(
     mut commands: Commands,
     atlas: Res<SpriteAtlas>,
     map_resource: Res<MapResource>,
-    mut next_state: ResMut<NextState<AppState>>,
+    current_state: Res<State<AppState>>,
 ) -> Result<()> {
     info!("Drawing map…");
 
@@ -84,8 +84,7 @@ pub fn draw_map(
 
     info!("Done drawing map !");
 
-    // Go to next state
-    next_state.set(AppState::DrawUI);
+    current_state.next();
 
     Ok(())
 }

@@ -1,7 +1,10 @@
+use bevy::ui_widgets::Button;
 use bevy::{
     color::palettes::css::{RED, TEAL},
     input_focus::{FocusCause, InputFocus},
+    picking::hover::Hovered,
     prelude::*,
+    ui::Pressed,
 };
 use std::time::Duration;
 
@@ -26,13 +29,11 @@ pub struct ButtonClicked {
 /// Mark a button as hovered so that it can be checked for click afterwards
 pub fn on_button_hover(
     mut commands: Commands,
-    interaction_query: Query<(Entity, &Interaction), Changed<Interaction>>,
+    interaction_query: Query<(Entity, &Hovered), Changed<Hovered>>,
 ) {
-    for (entity, interaction) in interaction_query {
-        if *interaction == Interaction::Hovered {
-            trace!("on_button_hover ACTIVATED");
-            commands.entity(entity).insert(ButtonHovered);
-        }
+    for (entity, _) in interaction_query {
+        trace!("on_button_hover ACTIVATED");
+        commands.entity(entity).insert(ButtonHovered);
     }
 }
 
@@ -43,26 +44,23 @@ pub fn on_button_click(
     interaction_query: Single<
         (
             Entity,
-            &Interaction,
+            &Pressed,
             &mut BackgroundColor,
             &mut BorderColor,
             &mut Button,
         ),
-        (With<ButtonHovered>, Changed<Interaction>),
+        (With<ButtonHovered>, Changed<Pressed>),
     >,
 ) {
-    let (entity, interaction, mut color, mut border_color, mut button) =
-        interaction_query.into_inner();
-    if *interaction == Interaction::Pressed {
-        debug!("on_button_click ACTIVATED");
-        input_focus.set(entity, FocusCause::Pressed);
-        *color = TEAL.into();
-        *border_color = BorderColor::all(RED);
-        button.set_changed();
-        commands.entity(entity).insert(ButtonClicked {
-            timer: Timer::new(Duration::from_millis(200), TimerMode::Once),
-        });
-    }
+    let (entity, _, mut color, mut border_color, mut button) = interaction_query.into_inner();
+    debug!("on_button_click ACTIVATED");
+    input_focus.set(entity, FocusCause::Pressed);
+    *color = TEAL.into();
+    *border_color = BorderColor::all(RED);
+    button.set_changed();
+    commands.entity(entity).insert(ButtonClicked {
+        timer: Timer::new(Duration::from_millis(200), TimerMode::Once),
+    });
 }
 
 /// After a while, the clicked button is reverted to the "non activated" state

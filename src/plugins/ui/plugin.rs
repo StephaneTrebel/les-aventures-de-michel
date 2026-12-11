@@ -1,4 +1,5 @@
-use bevy::prelude::*;
+use bevy::ui_widgets::Button;
+use bevy::{prelude::*, ui::Pressed};
 
 use crate::{
     plugins::{map::VisibleElement, turn::TurnResource, units::Unit},
@@ -23,7 +24,7 @@ fn spawn_turn_counter() -> impl Scene {
         }
         BorderColor::all(Color::WHITE)
         BackgroundColor(Color::BLACK)
-        Children [(
+        Children [
             Name::new("Turn counter Text")
             Text::new("Turn: 0".to_string())
             TurnCountText
@@ -31,7 +32,7 @@ fn spawn_turn_counter() -> impl Scene {
                 font_size: FontSize::Px(13.0),
             }
             TextColor(Color::srgb(0.9, 0.9, 0.9))
-        )]
+        ]
     }
 }
 
@@ -57,14 +58,14 @@ fn spawn_end_turn_button() -> impl Scene {
         }
         BorderColor::all(Color::WHITE)
         BackgroundColor(Color::BLACK)
-        Children [(
+        Children [
             Name::new("End turn button text")
             Text::new("End Turn")
             TextFont {
                 font_size: FontSize::Px(13.0),
             }
             TextColor(Color::srgb(0.9, 0.9, 0.9))
-        )]
+        ]
     }
 }
 
@@ -81,35 +82,31 @@ fn spawn_ui_layout() -> impl Scene {
         }
         Pickable::IGNORE
         Children [
-           spawn_turn_counter(),
-           spawn_end_turn_button()
+           @spawn_turn_counter()
+           @spawn_end_turn_button()
         ]
     }
 }
 
-pub fn draw_ui(mut commands: Commands, mut next_state: ResMut<NextState<AppState>>) {
+pub fn draw_ui(mut commands: Commands, current_state: Res<State<AppState>>) {
     debug!("Drawing Map UI…");
     commands.spawn_scene(spawn_ui_layout());
     debug!("Done drawing Map UI !");
-    // Go to next state
-    next_state.set(AppState::DrawNonMapTiles);
+    current_state.next();
 }
 
 pub fn on_end_turn_button_click(
     mut turn_resource: ResMut<TurnResource>,
-    interaction_query: Single<&Interaction, (With<EndTurnButton>, Changed<Interaction>)>,
+    _: Single<&Pressed, (With<EndTurnButton>, Changed<Pressed>)>,
     units_query: Query<&mut Unit>,
 ) {
-    let interaction = interaction_query.into_inner();
-    if *interaction == Interaction::Pressed {
-        // Increment count turn
-        turn_resource.turn_count += 1;
-        debug!("TURN COUNT {}", turn_resource.turn_count);
+    // Increment count turn
+    turn_resource.turn_count += 1;
+    debug!("TURN COUNT {}", turn_resource.turn_count);
 
-        // Replenish MovementPoints for all units
-        for mut unit in units_query {
-            unit.movement_points = unit.movement_speed;
-        }
+    // Replenish MovementPoints for all units
+    for mut unit in units_query {
+        unit.movement_points = unit.movement_speed;
     }
 }
 
