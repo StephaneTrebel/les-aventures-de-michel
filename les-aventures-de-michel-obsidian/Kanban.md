@@ -35,6 +35,7 @@ kanban-plugin: board
 - [ ] [[custom_unit_animation_speed]]
 - [ ] [[present the option of loading an existing game, or starting a new one]]
 - [ ] [[Propose multiple (but fixed) save slots]]
+- [ ] [[Forgejo permacodeur.fr]]
 
 
 ## In Progress
