@@ -1,4 +1,2 @@
 mod plugin;
-pub use plugin::{
-    SpriteAtlas, SpritePlugin, SpriteType, SpriteTypeVariant
-};
+pub use plugin::{SpriteAtlas, SpritePlugin, SpriteType, SpriteTypeVariant};

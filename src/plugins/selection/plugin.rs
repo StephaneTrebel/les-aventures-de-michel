@@ -15,7 +15,11 @@ fn handle_click_on_entity(
     currently_clicked_entity: Option<Single<Entity, With<ClickedEntity>>>,
     entities: Query<
         (Entity, &Transform, NameOrEntity),
-        (Without<ClickedEntity>, Without<Camera2d>, Without<UnitSelector>),
+        (
+            Without<ClickedEntity>,
+            Without<Camera2d>,
+            Without<UnitSelector>,
+        ),
     >,
 ) {
     if buttons.just_pressed(MouseButton::Left) {

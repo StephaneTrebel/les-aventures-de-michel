@@ -1,2 +1,2 @@
 mod plugin;
-pub use plugin::{AnimationIndices, AnimationPlugin, AnimationTimer, Animation, AnimationType};
+pub use plugin::{Animation, AnimationIndices, AnimationPlugin, AnimationTimer, AnimationType};
