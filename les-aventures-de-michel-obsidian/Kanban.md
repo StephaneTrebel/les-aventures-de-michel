@@ -10,7 +10,6 @@ kanban-plugin: board
 ## Backlog
 
 - [ ] [[Forgejo permacodeur.fr]]
-- [ ] [[migrate_to_Bevy_0.20]]
 - [ ] [[use_wave_function_collapse_for_map_generation]]
 - [ ] [[fog_of_war]]
 - [ ] [[identify_actionable_units]]
@@ -40,12 +39,13 @@ kanban-plugin: board
 
 ## In Progress
 
-- [ ] [[save_and_load_state]]
 
 
 ## Done
 
 **Complete**
+- [x] [[save_and_load_state]]
+- [x] [[migrate_to_Bevy_0.20]]
 - [x] [[animate_unit_movement]]
 - [x] [[remove_fps_counter_for_release_builds]]
 - [x] [[handle_log_level_for_release_builds]]
