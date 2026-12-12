@@ -1,0 +1,22 @@
+= CI and releases
+
+Pushes to `trunk` (and pull requests targeting it) run the Rust checks with
+`sccache` and the GitHub Actions cache. The CI reports seven existing Clippy
+lint categories as warnings (listed in
+link:.github/workflows/workflow-build.yml[the Rust CI workflow]); other Clippy
+errors still fail the job. Use Conventional Commits (`feat:`, `fix:`, etc.)
+so Release Please can maintain the version bump PR.
+
+To enable the bot, turn on _Allow GitHub Actions to create and approve pull
+requests_ under _Settings → Actions → General → Workflow permissions_. The
+workflow uses the repository's `GITHUB_TOKEN`, with no additional secret.
+A bot-generated PR may not run CI without approval (or a user/app token
+instead); the push to `trunk` after merging it still runs CI.
+
+Merging the version PR creates the tag and a draft GitHub release. The release
+workflow checks the tag and builds Linux x86-64 (`.tar.gz`) and Windows x86-64
+(`.zip`) in parallel. It publishes only after both archives are attached.
+If a build or upload fails, open _Actions → Release → Run workflow_ on `trunk`
+and enter the existing draft tag. This does not bump the version again or
+edit a published release. The Linux binary is built against the Ubuntu 24.04
+runner's system libraries; it is not a statically linked binary.

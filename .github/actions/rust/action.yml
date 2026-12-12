@@ -1,0 +1,31 @@
+name: Set up Rust and sccache
+description: Install the repository's Rust toolchain, Bevy build dependencies, and sccache.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Linux dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+
+    - name: Install Rust
+      shell: bash
+      run: |
+        toolchain=$(awk -F '"' '$1 ~ /^rust[[:space:]]*=/ { print $2 }' mise.toml)
+        : "${toolchain:?No Rust version found in mise.toml}"
+        rustup toolchain install "$toolchain" --profile minimal --component rustfmt --component clippy
+        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+
+    - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+
+    - name: Enable the GitHub Actions cache backend
+      shell: bash
+      run: |
+        {
+          echo 'RUSTC_WRAPPER=sccache'
+          echo 'SCCACHE_GHA_ENABLED=true'
+          echo 'CARGO_INCREMENTAL=0'
+        } >> "$GITHUB_ENV"

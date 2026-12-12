@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    branches: [trunk]
+  workflow_dispatch:
+    inputs:
+      draft-tag:
+        description: Existing draft release tag to retry (e.g. v1.2.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/trunk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+        if: github.event_name == 'push'
+        with:
+          target-branch: trunk
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Select and verify the draft tag
+        id: tag
+        shell: bash
+        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.draft-tag || steps.release.outputs.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Expected a version tag in the form vX.Y.Z.' >&2
+            exit 1
+          fi
+          gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent
+          gh release view "$TAG" --json isDraft,tagName |
+            jq -e --arg tag "$TAG" '.isDraft and .tagName == $tag' >/dev/null
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  quality:
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
+    uses: ./.github/workflows/workflow-build.yml
+    with:
+      checkout-ref: refs/tags/${{ needs.prepare.outputs.tag }}
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            platform: linux-x86_64
+            extension: tar.gz
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            platform: windows-x86_64
+            extension: zip
+    env:
+      CARGO_TERM_COLOR: always
+      TARGET: ${{ matrix.target }}
+      ARCHIVE_NAME: les-aventures-de-michel-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}.${{ matrix.extension }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - name: Compile the release binary
+        run: cargo build --locked --release --target ${{ matrix.target }}
+      - name: Archive the Linux binary
+        if: runner.os == 'Linux'
+        run: tar -czf "$ARCHIVE_NAME" -C "target/$TARGET/release" les-aventures-de-michel
+      - name: Archive the Windows binary
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -LiteralPath "target/$env:TARGET/release/les-aventures-de-michel.exe" -DestinationPath $env:ARCHIVE_NAME
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: michel-release-${{ matrix.platform }}
+          path: ${{ env.ARCHIVE_NAME }}
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+      - run: sccache --show-stats
+        if: always()
+
+  publish:
+    needs: [prepare, quality, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: michel-release-*
+          path: release-assets
+          merge-multiple: true
+      - name: Attach both archives and publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          bash .github/scripts/publish-release.sh "$TAG" \
+            "release-assets/les-aventures-de-michel-$TAG-linux-x86_64.tar.gz" \
+            "release-assets/les-aventures-de-michel-$TAG-windows-x86_64.zip"

@@ -37,8 +37,9 @@ opt-level = 1
 opt-level = 3
 
 [profile.release]
-# lto = true # true="fat"
-# opt-level = 3
-# codegen-units = 1
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
 incremental = false
 debug = false

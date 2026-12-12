@@ -1,40 +1,75 @@
-name: Rust
+name: Rust CI
 
 on:
   push:
-    branches: ['trunk']
+    branches: [trunk]
   pull_request:
-    branches: ['trunk']
+    branches: [trunk]
+  workflow_call:
+    inputs:
+      checkout-ref:
+        description: Ref to check instead of the triggering commit
+        type: string
+        required: true
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
+  # Bevy's debug info is large; keep the CI builds lighter and consistent across jobs.
+  CARGO_PROFILE_DEV_DEBUG: '0'
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  warm-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.checkout-ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - run: cargo check --locked --all-targets
+      - run: cargo test --locked --all-targets --no-run
+      - run: sccache --show-stats
+        if: always()
 
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+  lint:
+    needs: warm-cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.checkout-ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - run: cargo fmt --all -- --check
+      # Keep existing lint debt visible without weakening the other Clippy checks.
+      - name: Clippy
+        run: >-
+          cargo clippy --locked --all-targets --
+          --force-warn clippy::cast_lossless
+          --force-warn clippy::cast_possible_wrap
+          --force-warn clippy::large_stack_arrays
+          --force-warn clippy::too_many_lines
+          --force-warn clippy::trivially_copy_pass_by_ref
+          --force-warn clippy::unwrap_used
+          --force-warn clippy::useless_conversion
+      - run: sccache --show-stats
+        if: always()
 
-      - name: Check
-        run: cargo check --verbose
-
-      - name: Build
-        run: cargo build --verbose
-
-      - name: Run tests
-        run: cargo test --verbose
-
-      - name: Build (release Linux)
-        run: cargo build --release
-
-      - name: Install windows target
-        run: rustup target add x86_64-pc-windows-gnu
-
-      - name: Build (release Windows)
-        run: cargo build --release --target x86_64-pc-windows-gnu
+  test:
+    needs: warm-cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.checkout-ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - run: cargo test --locked --all-targets
+      - run: sccache --show-stats
+        if: always()
