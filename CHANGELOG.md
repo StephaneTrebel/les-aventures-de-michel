@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/StephaneTrebel/les-aventures-de-michel/compare/v1.1.0...v1.2.0) (2026-12-12)
+
+
+### Features
+
+* **ci:** add release builds ([a7bf659](https://github.com/StephaneTrebel/les-aventures-de-michel/commit/a7bf659bbec6ec028d0afd235c853ddfaecbec75))
+
 ## [1.1.0](https://github.com/StephaneTrebel/les-aventures-de-michel/compare/v1.0.0...v1.1.0) (2026-12-11)
 
 ### Features
