@@ -47,6 +47,7 @@ kanban-plugin: board
 ## In Progress
 
 - [ ] [[fog_of_war]]
+- [ ] [[Add a Dissolve shader when Michel build a Village]]
 
 
 ## Done
