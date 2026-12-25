@@ -7,43 +7,53 @@ kanban-plugin: board
 
 ---
 
-## Backlog
+## BL_Gameplay
 
-- [ ] [[Forgejo permacodeur.fr]]
-- [ ] [[use_wave_function_collapse_for_map_generation]]
-- [ ] [[fog_of_war]]
+- [ ] [[Add a second unit (maybe a military one)]]
+- [ ] [[Add an enemy AI]]
 - [ ] [[identify_actionable_units]]
-- [ ] [[publish_on_steam]]
-- [ ] [[migrate_to_mise-en-place]]
-- [ ] [[add_cutscenes]]
-- [ ] [[add_settings_menu]]
 - [ ] [[Create an Ocean Unit (boat)]]
-- [ ] [[build_WASM]]
-- [ ] [[define_a_keyboard_layout]]
 - [ ] [[multiplayer]]
-- [ ] [[add_an_input_abstraction]]
-- [ ] [[Define Z-index rules]]
 - [ ] [[Enqueue several movements at once (during several turns) that will be automatically performed at every turn end]]
 - [ ] [[Add variable MovementPoints alterations for some tiles (Marshes, Hills, etc.)]]
-- [ ] [[Handle Camera Panning through Drag&Drop]]
 - [ ] [[Define Terrain Layer Hierarchy]]
 - [ ] [[reset_the_map]]
-- [ ] [[android_build]]
-- [ ] [[ios_build]]
-- [ ] [[pipeline_build]]
-- [ ] [[refactor_sprite_loading]]
-- [ ] [[custom_unit_animation_speed]]
 - [ ] [[present the option of loading an existing game, or starting a new one]]
 - [ ] [[Propose multiple (but fixed) save slots]]
 
 
+## BL_Candy
+
+- [ ] [[add_cutscenes]]
+- [ ] [[Define Z-index rules]]
+- [ ] [[Handle Camera Panning through Drag&Drop]]
+- [ ] [[use_wave_function_collapse_for_map_generation]]
+- [ ] [[refactor_sprite_loading]]
+- [ ] [[custom_unit_animation_speed]]
+
+
+## BL_Tech
+
+- [ ] [[Forgejo permacodeur.fr]]
+- [ ] [[publish_on_steam]]
+- [ ] [[add_settings_menu]]
+- [ ] [[build_WASM]]
+- [ ] [[add_an_input_abstraction]]
+- [ ] [[define_a_keyboard_layout]]
+- [ ] [[android_build]]
+- [ ] [[ios_build]]
+
+
 ## In Progress
 
+- [ ] [[fog_of_war]]
 
 
 ## Done
 
 **Complete**
+- [x] [[migrate_to_mise-en-place]]
+- [x] [[pipeline_build]]
 - [x] [[save_and_load_state]]
 - [x] [[migrate_to_Bevy_0.20]]
 - [x] [[animate_unit_movement]]
@@ -89,6 +99,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[false,false,true],"metadata-keys":[{"metadataKey":"description","label":"Description","shouldHideLabel":false,"containsMarkdown":false}],"move-tags":true,"tag-action":"kanban","tag-colors":[{"tagKey":"#phase","color":"rgba(236, 250, 137, 1)","backgroundColor":""}],"new-card-insertion-method":"append","full-list-lane-width":false}
+{"kanban-plugin":"board","list-collapse":[true,false,false,false,true],"metadata-keys":[{"metadataKey":"description","label":"Description","shouldHideLabel":false,"containsMarkdown":false}],"move-tags":true,"tag-action":"kanban","tag-colors":[{"tagKey":"#phase","color":"rgba(236, 250, 137, 1)","backgroundColor":""}],"new-card-insertion-method":"append","full-list-lane-width":false}
 ```
 %%

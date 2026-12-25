@@ -16,8 +16,8 @@ use crate::plugins::map::{MapResource, SeedResource};
 use crate::plugins::units::UnitResource;
 use crate::plugins::{
     AnimationPlugin, ButtonsPlugin, CameraPlugin, CustomFpsOverlayPlugin, FeedbackPlugin,
-    KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, SpritePlugin, TurnPlugin, UiPlugin,
-    UnitPlugin,
+    KeyboardPlugin, MainMenuPlugin, MapPlugin, SelectionPlugin, ShadersPlugin, SpritePlugin,
+    TurnPlugin, UiPlugin, UnitPlugin,
 };
 use crate::state::AppState;
 
@@ -88,6 +88,7 @@ fn main() {
         TurnPlugin,
         UiPlugin,
         UnitPlugin,
+        ShadersPlugin,
     ));
 
     // Game state machine (Menu, Map, etc.)

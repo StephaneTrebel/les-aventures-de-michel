@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     plugins::{
-        MAP_HEIGHT, MAP_WIDTH, SPEED_CONSTANT, SPRITE_DISPLAY_SIZE,
+        DissolveMaterial, DissolveState, MAP_HEIGHT, MAP_WIDTH, SPEED_CONSTANT,
+        SPRITE_DISPLAY_SIZE,
         animation::{Animation, AnimationIndices, AnimationTimer, AnimationType},
         map::{Map, MapCoordinates, MapResource, VisibleElement},
         selection::ClickedEntity,
@@ -394,6 +395,7 @@ pub fn spawn_units(
     game_state_unit_resource: Res<UnitResource>,
     current_state: Res<State<AppState>>,
     mut next_state: ResMut<NextState<AppState>>,
+    mut dissolve_material_asset_list: ResMut<Assets<DissolveMaterial>>,
 ) {
     // let map = map_resource.map.as_ref().expect("No map available");
     for (index, unit) in game_state_unit_resource.unit_list.iter().enumerate() {
@@ -437,6 +439,8 @@ pub fn spawn_units(
             Animation(AnimationType::Idle),
             animation_indices,
             AnimationTimer(Timer::from_seconds(1., TimerMode::Repeating)),
+            DissolveState::Visible,
+            SpriteMaterial(dissolve_material_asset_list.add(DissolveMaterial::new(0.0))),
         ));
     }
     next_state.set(current_state.next());

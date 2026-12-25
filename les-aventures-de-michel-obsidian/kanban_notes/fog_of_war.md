@@ -1,14 +1,16 @@
 ---
-description: to_be_defined
+description: 'Define a "fog of war": a visibility disc around every unit of the player.
 ---
+
 ## Content
 
-- Blablabla
+- We will be trying to use **SHADERS** to define a visibility disc around every unit
 
 ## ToDo
 
-- [ ] Item1
-- [ ] Item2
+- [ ] Define a `visibility` property on every unit to materialize how far they "see"
+- [ ] Create a shader, applied to every unit…material ?
+- [ ] Have the shader obscure everything around the unit except its visibility disc
 
 ## Lessons Learned/Next steps
 

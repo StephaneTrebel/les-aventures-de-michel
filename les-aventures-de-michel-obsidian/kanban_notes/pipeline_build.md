@@ -1,15 +1,19 @@
 ---
-description: to_be_defined
+description: Have a CI + Release pipeline on Github
 ---
 ## Content
 
-- Blablabla
+- Linux + Windows build
+- Add releases as assets in Github Release
 
 ## ToDo
 
-- [ ] Item1
-- [ ] Item2
+- [x] CI Workflow
+- [x] Release Workflow
+- [x] Linux  build
+- [x] Windows build
+- [x] BONUS - sccache for Github Cache
 
 ## Lessons Learned/Next steps
 
-- Blablabla
+- Migrate everything to Forgejo -> [[Forgejo permacodeur.fr]]

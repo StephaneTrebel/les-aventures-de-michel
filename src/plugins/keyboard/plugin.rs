@@ -2,6 +2,7 @@ use bevy::prelude::*;
 
 use crate::{
     plugins::{
+        TriggerDissolve,
         feedback::FeedbackTextMessage,
         main_menu::IsMainMenuShown,
         map::VisibleElement,
@@ -51,15 +52,17 @@ fn handle_input(
     // B for "build village"
     if keyboard_input.just_pressed(KeyCode::KeyQ) {
         trace!("Key pressed !");
+
+        commands.entity(entity).insert(TriggerDissolve);
+
         // build village !
         debug!("Building village...");
         *village.0 = Visibility::Visible;
         village.1.translation = Vec3 {
             x: transform.translation.x,
             y: transform.translation.y,
-            z: 90.,
+            z: 20.,
         };
-        commands.entity(entity.entity()).despawn();
 
         // Show "you win" Button
         feedback_text_message_writer.write(FeedbackTextMessage {

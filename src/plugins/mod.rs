@@ -31,6 +31,9 @@ pub use selection::SelectionPlugin;
 pub mod sprites;
 pub use sprites::SpritePlugin;
 
+pub mod shaders;
+pub use shaders::*;
+
 pub mod shared;
 pub use shared::*;
 
